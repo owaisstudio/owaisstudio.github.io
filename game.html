@@ -28,7 +28,7 @@ button:focus-visible{outline:3px solid var(--ink)}
 <div id="big"></div><button id="snd" class="hud" style="top:calc(56px + env(safe-area-inset-top,0px));right:10px;z-index:2">Sound: on</button><button id="fx" class="hud" style="top:calc(10px + env(safe-area-inset-top,0px));right:10px;z-index:2">Effects: on</button>
 <div class="pad" style="left:10px"><button data-k="l" aria-label="Steer left">◀</button><button data-k="r" aria-label="Steer right">▶</button></div>
 <div class="pad" style="right:10px"><button data-k="b" aria-label="Boost">⚡</button><button data-k="d" aria-label="Brake">▼</button><button data-k="u" aria-label="Accelerate">▲</button></div>
-<div id="menu"><h1>Sunset Circuit</h1><p>3 laps, 3 rivals. Arrows or WASD to drive, Space to drift, Shift or N to boost, R to restart. Hit a rival to crash it and charge your boost.</p><p id="net">Solo race</p><div id="colors"></div><label>Your .hdr sky <input type="file" id="hdr" accept=".hdr"></label><label>Your .glb car <input type="file" id="glb" accept=".glb"></label><button id="go">Start race</button></div>
+<div id="menu"><h1>Sunset Circuit</h1><p>3 laps, 3 rivals. Arrows or WASD to drive, Space to drift, Shift or N to boost, R to restart. Hit a rival to crash it and charge your boost.</p><p id="net">Solo race</p><div id="colors"></div><p id="assetStatus">Loading default car and night sky…</p><button id="go">Start race</button></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/RGBELoader.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 if(!window.THREE){document.getElementById('menu').textContent='The 3D library did not load. Check your connection and reload.';throw 0}
@@ -192,11 +192,14 @@ const saved=id=>{$(id).parentNode.firstChild.textContent='Saved .'+id+' ✓ (tap
 const read=(id,fn)=>{$(id).onchange=e=>{const f=e.target.files[0];if(f)f.arrayBuffer().then(b=>{fn(b);store().then(d=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(b,id);t.oncomplete=()=>saved(id)}).catch(()=>{})}).catch(()=>alertLine('That file did not load'))};
 store().then(d=>{const q=d.transaction('f').objectStore('f').get(id);q.onsuccess=()=>{if(q.result){fn(q.result);saved(id)}}}).catch(()=>{})};
 const alertLine=t=>$('big').textContent=t;
-read('hdr',useHDR);
 let custom;
-read('glb',b=>new T.GLTFLoader().parse(b,'',g=>{const m=g.scene,box3=new T.Box3().setFromObject(m),sz=box3.getSize(V()),wrap=new T.Group();
+function useDefaultCar(buffer){new T.GLTFLoader().parse(buffer,'',g=>{const m=g.scene,box3=new T.Box3().setFromObject(m),sz=box3.getSize(V()),wrap=new T.Group();
 const k=4.6/Math.max(sz.x,sz.z),mid=box3.getCenter(V());m.position.set(-mid.x,-box3.min.y,-mid.z);wrap.add(m);wrap.scale.setScalar(k);wrap.position.y=.03;if(sz.x>sz.z)wrap.rotation.y=Math.PI/2;
-m.traverse(o=>{if(o.isMesh)o.castShadow=true});if(custom)me.g.remove(custom);custom=wrap;me.g.add(wrap);me.body.visible=false;me.rims.forEach(r=>r.visible=false)},()=>alertLine('That .glb did not load')));
+m.traverse(o=>{if(o.isMesh)o.castShadow=true});if(custom)me.g.remove(custom);custom=wrap;me.g.add(wrap);me.body.visible=false;me.rims.forEach(r=>r.visible=false)},()=>alertLine('Default car model did not load'));}
+Promise.all([
+ fetch('./rogland_clear_night_4k.hdr').then(r=>{if(!r.ok)throw Error('HDR');return r.arrayBuffer()}).then(useHDR),
+ fetch('./track-day-coupe.glb').then(r=>{if(!r.ok)throw Error('GLB');return r.arrayBuffer()}).then(useDefaultCar)
+]).then(()=>{$('assetStatus').textContent='Default car and night sky loaded ✓'}).catch(()=>{$('assetStatus').textContent='Default assets could not load. Check that both asset files are uploaded beside game.html.'});
 
 /* effects: motion blur with a sharp window around your car */
 let fx=true;
