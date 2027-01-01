@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>OWAIS GAMES | Sunset Circuit</title>
+<title>Owais Studio | Sunset Circuit</title>
 <meta name="description" content="Play Sunset Circuit, a 3D browser racing game made by Owais. Race rivals, drift and boost.">
 <style>
 :root{color-scheme:dark;--ink:#fff;--panel:rgba(14,22,34,.65);--hot:#ffb13d}
@@ -46,19 +46,40 @@ button:focus-visible{outline:3px solid var(--ink)}
 .pad{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:flex-end}
 .pad button{width:auto;height:auto;padding:0;background:none;line-height:0}.pad button:active{transform:scale(.92);filter:brightness(1.35)}
 @media (max-width:700px),(max-height:380px){.pad{zoom:.62}}
+#home{justify-content:flex-start;background:linear-gradient(#171243 0,#4b1f63 30%,#b93d62 52%,#ff8a3d 66%,#1a1020 66.2%,#090d18)}
+#home::before{content:"";position:absolute;left:50%;top:66%;width:min(46vh,80vw);aspect-ratio:2;transform:translate(-50%,-100%);border-radius:999px 999px 0 0;background:repeating-linear-gradient(transparent 0 14px,#b93d6299 14px 18px),linear-gradient(#ffe27a,#ff5f45);opacity:.55;pointer-events:none}
+#home::after{content:"";position:absolute;left:0;right:0;top:66%;bottom:0;background:linear-gradient(#ffd9a0,#ffb13d) 50% 0/6px 100% no-repeat;clip-path:polygon(49% 0,51% 0,62% 100%,38% 100%);opacity:.5;pointer-events:none}
+#home>*{position:relative;z-index:1}
+#home .brand{font-size:18px;color:#ffe6bd}
+#home h1{color:#fff;text-shadow:0 4px 0 #b93d62,0 10px 30px #0009}
+#home .sub{color:#fff;text-shadow:0 2px 8px #000}
+#home .tags span{background:#090d18aa}
+#home button.gfx,#menu button.gfx{background:#0e1622d9;color:#fff;border:1px solid #ffffff55;font-size:15px;font-weight:700;padding:10px 20px;border-radius:9px;margin-top:14px}
+#menu button.gfx{margin-top:0}
+#home .credit{color:#d6dbea}
+#gfxBox{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#000a;padding:16px}
+#gfxBox[hidden]{display:none}
+#gfxBox div{background:#121a2a;border:1px solid #34425d;border-radius:14px;padding:18px;width:min(340px,100%);max-height:90vh;overflow-y:auto;touch-action:pan-y;text-align:center}
+#gfxBox button{display:block;width:100%;margin-top:9px;padding:11px;border-radius:8px;background:#233049;border:2px solid transparent}
+#gfxBox button[aria-pressed=true]{border-color:var(--hot)}
+#gfxNow{margin-top:10px;font-size:13px;color:#bac3d6}
 </style></head><body>
 <main id="home">
-<div class="brand">OWAIS GAMES PRESENTS</div>
+<div class="brand">OWAIS STUDIO</div>
 <h1>SUNSET<br>CIRCUIT</h1>
 <p class="sub">A 3D browser racing experience. Take the track, challenge three rivals, drift through the corners and hit the boost.</p>
 <div class="tags"><span>3D RACING</span><span>3 LAPS</span><span>3 RIVALS</span><span>DRIFT + BOOST</span></div>
 <button id="play">PLAY NOW ↗</button>
+<button class="gfx" type="button">⚙ Graphics</button>
 <div class="credit">CREATED BY OWAIS</div>
 </main>
+<div id="gfxBox" role="dialog" aria-label="Graphics" hidden><div><b>Graphics</b>
+<button data-g="auto">Auto (phone ke hisaab se)</button><button data-g="low">Low (sabse smooth)</button><button data-g="medium">Medium</button><button data-g="high">High (sabse sundar)</button>
+<p id="gfxNow"></p><button id="gfxClose">Done</button></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6fb"/><stop offset="1" stop-color="#4b5263"/></linearGradient><linearGradient id="btn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#333b4f"/><stop offset="1" stop-color="#0a0d15"/></linearGradient><linearGradient id="brk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d5202f"/><stop offset="1" stop-color="#4a050b"/></linearGradient><linearGradient id="gas" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12b977"/><stop offset="1" stop-color="#033d27"/></linearGradient><linearGradient id="rev" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff2d3d"/><stop offset="1" stop-color="#ffb13d"/></linearGradient><radialGradient id="face"><stop offset=".5" stop-color="#171d2c"/><stop offset="1" stop-color="#05070c"/></radialGradient><filter id="glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="900" height="440"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg><div id="info"><div><b id="pos">1</b><small id="of">/4</small></div><div><span id="lap">Lap 1 of 3</span><span id="tm">0:00.0</span></div></div><svg id="speed" viewBox="600 8 216 216" role="img" aria-label="Speedometer"><circle cx="708" cy="116" r="104" fill="url(#face)" stroke="url(#metal)" stroke-width="6"/><path d="M640.1 183.9L650.0 174.0" stroke="#fff" stroke-width="3"/><path d="M632.6 175.4L638.1 171.1" stroke="#fff" stroke-width="1"/><path d="M626.1 166.2L632.1 162.5" stroke="#fff" stroke-width="1"/><path d="M620.8 156.2L627.2 153.3" stroke="#fff" stroke-width="1"/><path d="M616.7 145.7L623.4 143.5" stroke="#fff" stroke-width="1"/><path d="M613.8 134.7L627.6 132.0" stroke="#fff" stroke-width="3"/><path d="M612.3 123.5L619.3 123.0" stroke="#fff" stroke-width="1"/><path d="M612.1 112.2L619.1 112.5" stroke="#fff" stroke-width="1"/><path d="M613.2 101.0L620.1 102.1" stroke="#fff" stroke-width="1"/><path d="M615.6 89.9L622.3 91.8" stroke="#fff" stroke-width="1"/><path d="M619.3 79.3L632.2 84.6" stroke="#fff" stroke-width="3"/><path d="M624.2 69.1L630.3 72.5" stroke="#fff" stroke-width="1"/><path d="M630.3 59.6L636.0 63.7" stroke="#fff" stroke-width="1"/><path d="M637.5 50.8L642.6 55.6" stroke="#fff" stroke-width="1"/><path d="M645.7 43.0L650.2 48.3" stroke="#fff" stroke-width="1"/><path d="M654.7 36.2L662.4 47.8" stroke="#fff" stroke-width="3"/><path d="M664.4 30.5L667.6 36.7" stroke="#fff" stroke-width="1"/><path d="M674.8 25.9L677.2 32.5" stroke="#fff" stroke-width="1"/><path d="M685.6 22.7L687.2 29.5" stroke="#fff" stroke-width="1"/><path d="M696.7 20.7L697.5 27.6" stroke="#fff" stroke-width="1"/><path d="M708.0 20.0L708.0 34.0" stroke="#fff" stroke-width="3"/><path d="M719.3 20.7L718.5 27.6" stroke="#fff" stroke-width="1"/><path d="M730.4 22.7L728.8 29.5" stroke="#fff" stroke-width="1"/><path d="M741.2 25.9L738.8 32.5" stroke="#fff" stroke-width="1"/><path d="M751.6 30.5L748.4 36.7" stroke="#fff" stroke-width="1"/><path d="M761.3 36.2L753.6 47.8" stroke="#fff" stroke-width="3"/><path d="M770.3 43.0L765.8 48.3" stroke="#fff" stroke-width="1"/><path d="M778.5 50.8L773.4 55.6" stroke="#fff" stroke-width="1"/><path d="M785.7 59.6L780.0 63.7" stroke="#fff" stroke-width="1"/><path d="M791.8 69.1L785.7 72.5" stroke="#fff" stroke-width="1"/><path d="M796.7 79.3L783.8 84.6" stroke="#fff" stroke-width="3"/><path d="M800.4 89.9L793.7 91.8" stroke="#fff" stroke-width="1"/><path d="M802.8 101.0L795.9 102.1" stroke="#fff" stroke-width="1"/><path d="M803.9 112.2L796.9 112.5" stroke="#ff2d3d" stroke-width="1"/><path d="M803.7 123.5L796.7 123.0" stroke="#ff2d3d" stroke-width="1"/><path d="M802.2 134.7L788.4 132.0" stroke="#ff2d3d" stroke-width="3"/><path d="M799.3 145.7L792.6 143.5" stroke="#ff2d3d" stroke-width="1"/><path d="M795.2 156.2L788.8 153.3" stroke="#ff2d3d" stroke-width="1"/><path d="M789.9 166.2L783.9 162.5" stroke="#ff2d3d" stroke-width="1"/><path d="M783.4 175.4L777.9 171.1" stroke="#ff2d3d" stroke-width="1"/><path d="M775.9 183.9L766.0 174.0" stroke="#ff2d3d" stroke-width="3"/><text x="659" y="170" font-size="15" fill="#cfd5e2" text-anchor="middle">0</text><text x="640" y="134" font-size="15" fill="#cfd5e2" text-anchor="middle">1</text><text x="644" y="95" font-size="15" fill="#cfd5e2" text-anchor="middle">2</text><text x="670" y="64" font-size="15" fill="#cfd5e2" text-anchor="middle">3</text><text x="708" y="52" font-size="15" fill="#cfd5e2" text-anchor="middle">4</text><text x="746" y="64" font-size="15" fill="#cfd5e2" text-anchor="middle">5</text><text x="772" y="95" font-size="15" fill="#cfd5e2" text-anchor="middle">6</text><text x="776" y="134" font-size="15" fill="#ff5a66" text-anchor="middle">7</text><text x="757" y="170" font-size="15" fill="#ff5a66" text-anchor="middle">8</text><path d="M637.3 186.7A100 100 0 1 1 803.1 85.1" fill="none" stroke="url(#rev)" stroke-width="5" filter="url(#glow)"/><path id="ndl" d="M708 116H800" stroke="#ff2d3d" stroke-width="4" filter="url(#glow)" transform="rotate(135 708 116)"/><circle cx="708" cy="116" r="46" fill="#07090f" stroke="#2b3245" stroke-width="2"/><text x="708" y="124" font-size="46" fill="#fff" text-anchor="middle" id="kmh">214</text><text x="708" y="143" font-size="14" fill="#8fa0bd" text-anchor="middle">km/h</text><text x="708" y="194" font-size="34" fill="#ffb13d" text-anchor="middle" id="gear">5</text><text x="708" y="210" font-size="13" fill="#8fa0bd" text-anchor="middle">gear</text></svg><div id="big"></div><button id="snd" class="hud" style="top:calc(56px + env(safe-area-inset-top,0px));right:10px;z-index:2">Sound: on</button><button id="fx" class="hud" style="top:calc(10px + env(safe-area-inset-top,0px));right:10px;z-index:2">Effects: on</button>
 <div class="pad" style="left:12px"><button data-k="l" aria-label="Steer left"><svg width="92" height="90" viewBox="0 0 92 90" aria-hidden="true"><rect x="3" y="3" width="86" height="84" rx="18" fill="url(#btn)" stroke="url(#metal)" stroke-width="3"/><rect x="9" y="8" width="74" height="34" rx="12" fill="#fff" fill-opacity=".09"/><g transform="translate(46.0 45.0)" fill="#fff"><path transform="scale(-1 1)" d="M-4 -22L18 0L-4 22L-12 14L2 0L-12 -14Z"/></g></svg></button><button data-k="r" aria-label="Steer right"><svg width="92" height="90" viewBox="0 0 92 90" aria-hidden="true"><rect x="3" y="3" width="86" height="84" rx="18" fill="url(#btn)" stroke="url(#metal)" stroke-width="3"/><rect x="9" y="8" width="74" height="34" rx="12" fill="#fff" fill-opacity=".09"/><g transform="translate(46.0 45.0)" fill="#fff"><path transform="scale(1 1)" d="M-4 -22L18 0L-4 22L-12 14L2 0L-12 -14Z"/></g></svg></button></div>
 <div class="pad" style="right:10px"><button data-k="b" aria-label="Nitro boost"><svg width="96" height="96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="#07101f" stroke="#263553" stroke-width="7"/><circle id="ring" cx="48" cy="48" r="44" fill="none" stroke="#2fd4ff" stroke-width="7" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 48 48)"/><path d="M54 18L30 52H46L42 78L68 40H51Z" fill="#fff"/></svg></button><button data-k="d" aria-label="Brake"><svg width="78" height="88" viewBox="0 0 78 88" aria-hidden="true"><rect x="3" y="3" width="72" height="82" rx="18" fill="url(#brk)" stroke="#ff6b73" stroke-width="3"/><rect x="9" y="8" width="60" height="33" rx="12" fill="#fff" fill-opacity=".09"/><g transform="translate(39.0 44.0)" fill="#fff"><rect x="-22" y="-18" width="44" height="8" rx="3"/><rect x="-22" y="-4" width="44" height="8" rx="3"/><rect x="-22" y="10" width="44" height="8" rx="3"/></g></svg></button><button data-k="u" aria-label="Accelerate"><svg width="94" height="122" viewBox="0 0 94 122" aria-hidden="true"><rect x="3" y="3" width="88" height="116" rx="18" fill="url(#gas)" stroke="#6dffc0" stroke-width="3"/><rect x="9" y="8" width="76" height="46" rx="12" fill="#fff" fill-opacity=".09"/><g transform="translate(47.0 61.0)" fill="#fff"><rect x="-22" y="-34" width="44" height="7" rx="3"/><rect x="-22" y="-19" width="44" height="7" rx="3"/><rect x="-22" y="-4" width="44" height="7" rx="3"/><rect x="-22" y="11" width="44" height="7" rx="3"/><rect x="-22" y="26" width="44" height="7" rx="3"/></g></svg></button></div>
-<div id="menu"><h1>Sunset Circuit</h1><p>3 laps, 3 rivals. Arrows or WASD to drive, Space to drift, Shift or N to boost, R to restart. Hit a rival to crash it and charge your boost.</p><p id="net">Solo race</p><div id="maps"></div><div id="colors"></div><p id="assetStatus">Loading car and sky…</p><button id="go">Start race</button><button id="back">Back to home</button></div>
+<div id="menu"><h1>Sunset Circuit</h1><p>3 laps, 3 rivals. Arrows or WASD to drive, Space to drift, Shift or N to boost, R to restart. Hit a rival to crash it and charge your boost.</p><p id="net">Solo race</p><div id="maps"></div><div id="colors"></div><p id="assetStatus">Loading car and sky…</p><button id="go">Start race</button><button class="gfx" type="button">⚙ Graphics</button><button id="back">Back to home</button></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/RGBELoader.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 if(!window.THREE){document.getElementById('menu').textContent='The 3D library did not load. Check your connection and reload.';throw 0}
@@ -244,7 +265,7 @@ Promise.all([load('./rogland_clear_night_4k.hdr',useHDR),load('./track-day-coupe
 .catch(()=>{$('assetStatus').textContent='Default files could not load. Check that the .hdr and .glb are beside index.html.'});
 
 /* effects: motion blur with a sharp window around your car */
-let fx=true;
+let fx=true,maxRatio=1.75;
 const rt=new T.WebGLRenderTarget(1,1,{samples:4});rt.texture.encoding=T.sRGBEncoding;
 const quad=new T.ShaderMaterial({uniforms:{t:{value:rt.texture},k:{value:0},c:{value:new T.Vector2(.5,.3)},r:{value:new T.Vector2(.2,.2)}},depthTest:false,
 vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
@@ -252,7 +273,7 @@ fragmentShader:`uniform sampler2D t;uniform float k;uniform vec2 c,r;varying vec
 void main(){float m=smoothstep(.8,1.5,length((v-c)/r));vec2 d=(v-vec2(.5,.55))*k*m;vec4 o=vec4(0);for(int i=0;i<16;i++)o+=texture2D(t,v-d*float(i)/16.);gl_FragColor=o/16.;}`});
 const post=new T.Scene(),ortho=new T.Camera();post.add(new T.Mesh(new T.PlaneGeometry(2,2),quad));
 function sizeRT(){const v=R.getDrawingBufferSize(new T.Vector2());rt.setSize(v.x,v.y)}sizeRT();addEventListener('resize',sizeRT);
-$('fx').onclick=()=>{fx=!fx;$('fx').textContent='Effects: '+(fx?'on':'off');blooms.forEach(b=>b.visible=fx);R.setPixelRatio(fx?Math.min(devicePixelRatio,1.75):1);sizeRT();$('fx').blur()};
+$('fx').onclick=()=>{fx=!fx;$('fx').textContent='Effects: '+(fx?'on':'off');blooms.forEach(b=>b.visible=fx);R.setPixelRatio(Math.min(devicePixelRatio,fx?maxRatio:1));sizeRT();$('fx').blur()};
 function draw(v){const nearest=lamps.map(l=>[l.distanceToSquared(me.g.position),l]).sort((a,b)=>a[0]-b[0]);street.forEach((l,i)=>l.position.copy(nearest[i][1]));
 if(!fx){R.setRenderTarget(null);R.render(scene,cam);return}
 R.setRenderTarget(rt);R.render(scene,cam);R.setRenderTarget(null);
@@ -388,4 +409,26 @@ $('ndl').setAttribute('transform','rotate('+(135+rp*270).toFixed(1)+' 708 116)')
 $('ring').setAttribute('stroke-dasharray',(P.boost*100).toFixed(0)+' 100');
 sound();draw(state?Math.abs(P.v):0);requestAnimationFrame(frame)}
 reset();requestAnimationFrame(frame);
+
+/* ===== graphics menu ===== */
+const LV={low:{ratio:1,shadow:0,fx:false,samples:0},medium:{ratio:1.35,shadow:1024,fx:true,samples:2},high:{ratio:1.75,shadow:2048,fx:true,samples:4}};
+const NAMES=['low','medium','high'];
+let pick='auto',autoLv=matchMedia('(pointer:coarse)').matches?'medium':'high',frames=0,spent=0,prev=0;
+try{const v=localStorage.getItem('sc-gfx');if(v=='auto'||Object.hasOwn(LV,v))pick=v}catch(e){}
+function applyGfx(){const name=pick=='auto'?autoLv:pick,q=LV[name];
+maxRatio=q.ratio;fx=q.fx;R.setPixelRatio(Math.min(devicePixelRatio,q.ratio));R.setSize(innerWidth,innerHeight);
+sun.castShadow=q.shadow>0;if(q.shadow&&sun.shadow.mapSize.x!=q.shadow){sun.shadow.mapSize.set(q.shadow,q.shadow);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+street.forEach(l=>l.visible=name!='low');blooms.forEach(b=>b.visible=fx);
+if(rt.samples!=q.samples){rt.samples=q.samples;rt.dispose()}sizeRT();
+$('fx').textContent='Effects: '+(fx?'on':'off');
+document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==pick));
+$('gfxNow').textContent='Abhi chal raha hai: '+name[0].toUpperCase()+name.slice(1)}
+document.querySelectorAll('.gfx').forEach(b=>b.onclick=()=>{$('gfxBox').hidden=false});
+$('gfxClose').onclick=()=>{$('gfxBox').hidden=true};
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{pick=b.dataset.g;frames=spent=0;try{localStorage.setItem('sc-gfx',pick)}catch(e){}applyGfx()});
+/* Auto: race ke time FPS kam ho to ek level neeche */
+requestAnimationFrame(function watch(now){const d=now-prev;prev=now;
+if(pick=='auto'&&state&&d<500){frames++;spent+=d;if(spent>=4000){const i=NAMES.indexOf(autoLv);if(frames*1000/spent<35&&i>0){autoLv=NAMES[i-1];applyGfx()}frames=spent=0}}
+requestAnimationFrame(watch)});
+applyGfx();
 </script></body></html>
