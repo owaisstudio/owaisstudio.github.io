@@ -287,12 +287,12 @@ const alertLine=t=>$('big').textContent=t;
 /* ===== GARAGE: nayi car jodne ke liye yahan ek line add karo ===== */
 const CARS=[
 {id:'original',name:'Owais Original'},
-{id:'coupe',name:'Track Day Coupe',file:'track-day-coupe.glb',len:4.6},
-{id:'pearl',name:'Pearl Electric',file:'pearl-electric-supercar.glb',len:4.6},
-{id:'solo',name:'Solo Monoposto',file:'solo-monoposto.glb',len:4.8},
-{id:'flyer',name:'Sport Flyer',file:'sport-flyer.glb',len:4.6,fly:.25},
-{id:'bike',name:'Hover Bike',file:'hover-bike.glb',len:3,fly:.3}];
-let custom=null,car=null,loadNo=0,loading=false;
+{id:'coupe',name:'Track Day Coupe',file:'track-day-coupe.glb',len:4.6,snd:{wave:'sawtooth',k:.72,cut:.8,vol:1.15}},
+{id:'pearl',name:'Pearl Electric',file:'pearl-electric-supercar.glb',len:4.6,snd:{wave:'sine',k:4,cut:4,vol:.8}},
+{id:'solo',name:'Solo Monoposto',file:'solo-monoposto.glb',len:4.8,snd:{wave:'sawtooth',k:2.1,cut:2.4,vol:.9}},
+{id:'flyer',name:'Sport Flyer',file:'sport-flyer.glb',len:4.6,fly:.25,drone:{hz:120,buzz:28}},
+{id:'bike',name:'Hover Bike',file:'hover-bike.glb',len:3,fly:.3,drone:{hz:210,buzz:46}}];
+let selected='original',custom=null,car=null,loadNo=0,loading=false;
 function free(o){o.traverse(n=>{if(!n.isMesh)return;n.geometry.dispose();for(const m of [].concat(n.material)){for(const k in m)if(m[k]&&m[k].isTexture&&m[k]!==scene.environment)m[k].dispose();m.dispose()}})}
 function clearCar(){if(custom){me.g.remove(custom);free(custom);custom=null}car=null;me.body.visible=true;me.rims.forEach(r=>r.visible=true)}
 function setBusy(b,text){loading=b;$('go').disabled=$('garageDone').disabled=b;$('go').textContent=b?'Loading car…':'Start race';$('carStatus').textContent=text||''}
@@ -306,7 +306,7 @@ m.position.set(-mid.x,-box3.min.y,-mid.z);wrap.add(m);wrap.scale.setScalar(k);if
 m.traverse(o=>{if(o.isMesh)o.castShadow=true});
 let mixer=null;if(info.fly){const clip=T.AnimationClip.findByName(gltf.animations,'Hover');if(clip){mixer=new T.AnimationMixer(m);mixer.clipAction(clip).play()}}
 return{wrap,glow,flames,wheels,mixer,fly:info.fly||0}}
-function pickCar(id){const info=CARS.find(c=>c.id==id)||CARS[0],no=++loadNo;
+function pickCar(id){const info=CARS.find(c=>c.id==id)||CARS[0],no=++loadNo;selected=info.id;
 try{localStorage.setItem('sc-car',info.id)}catch(e){}
 [...$('carList').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id==info.id));
 $('colors').hidden=!!info.file;clearCar();
@@ -355,14 +355,26 @@ let A,master,eng,rush,noise,mute=false;
 function audio(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(A){A.resume();return}A=new C();
 master=A.createGain();master.gain.value=mute?0:.5;master.connect(A.destination);
 const voice=(mults)=>{const g=A.createGain(),f=A.createBiquadFilter();g.gain.value=0;f.type='lowpass';f.frequency.value=900;f.Q.value=4;f.connect(g);g.connect(master);
-const o=mults.map(m=>{const x=A.createOscillator();x.type='sawtooth';x.connect(f);x.start();return[x,m]});return{g,f,set(hz,vol,cut){o.forEach(([x,m])=>x.frequency.setTargetAtTime(hz*m,A.currentTime,.04));g.gain.setTargetAtTime(vol,A.currentTime,.06);f.frequency.setTargetAtTime(cut,A.currentTime,.05)}}};
+const o=mults.map(m=>{const x=A.createOscillator();x.type='sawtooth';x.connect(f);x.start();return[x,m]});return{g,f,osc:o,set(hz,vol,cut){o.forEach(([x,m])=>x.frequency.setTargetAtTime(hz*m,A.currentTime,.04));g.gain.setTargetAtTime(vol,A.currentTime,.06);f.frequency.setTargetAtTime(cut,A.currentTime,.05)}}};
 eng=[voice([1,1.505,.5,2.01]),voice([1,.5]),voice([1,.5]),voice([1,.5])];
 noise=A.createBuffer(1,A.sampleRate,A.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
 const n=A.createBufferSource(),f=A.createBiquadFilter();rush=A.createGain();rush.gain.value=0;n.buffer=noise;n.loop=true;f.type='bandpass';f.frequency.value=1400;n.connect(f);f.connect(rush);rush.connect(master);n.start()}
+let drone;
+function makeDrone(){const out=A.createGain(),trem=A.createGain(),f=A.createBiquadFilter(),lfo=A.createOscillator(),depth=A.createGain(),air=A.createGain(),bp=A.createBiquadFilter(),n=A.createBufferSource();
+out.gain.value=0;trem.gain.value=.7;depth.gain.value=.3;lfo.connect(depth);depth.connect(trem.gain);f.type='lowpass';f.frequency.value=2600;
+const osc=[[1,'square'],[1.018,'square'],[2.01,'triangle'],[3.02,'triangle']].map(([m,type])=>{const o=A.createOscillator();o.type=type;o.connect(f);o.start();return[o,m]});
+n.buffer=noise;n.loop=true;bp.type='bandpass';bp.frequency.value=2200;bp.Q.value=.8;air.gain.value=.5;n.connect(bp);bp.connect(air);air.connect(trem);
+f.connect(trem);trem.connect(out);out.connect(master);lfo.start();n.start();
+return{set(hz,buzz,vol){const t=A.currentTime;osc.forEach(([o,m])=>o.frequency.setTargetAtTime(hz*m,t,.12));lfo.frequency.setTargetAtTime(buzz,t,.12);out.gain.setTargetAtTime(vol,t,.08)}}}
 function crashSound(vol){if(!A)return;const n=A.createBufferSource(),g=A.createGain(),f=A.createBiquadFilter();n.buffer=noise;f.type='lowpass';f.frequency.value=1800;g.gain.setValueAtTime(vol,A.currentTime);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+.7);n.connect(f);f.connect(g);g.connect(master);n.start();n.stop(A.currentTime+.7)}
 const revs=v=>{const x=Math.abs(v)/17,gear=Math.min(5,Math.floor(x));return 70+(x-gear)*(gear?110:170)+gear*14};
 function sound(){if(!A)return;const run=state==1||state==2||state==3,gas=K.u&&state==2,hz=state==1?70+(K.u?150:0)+Math.sin(performance.now()/90)*8:revs(P.v);
-eng[0].set(hz,run?(gas?.2:.12):0,600+hz*(gas?9:4));
+const info=CARS.find(c=>c.id==selected)||CARS[0],d=info.drone,sd=info.snd||{wave:'sawtooth',k:1,cut:1,vol:1};
+if(!drone)drone=makeDrone();
+const spd=Math.min(Math.abs(P.v)/76,1.3),idle=state==1&&K.u?.5:0;
+drone.set(d?d.hz*(1+spd*.9+idle+(gas?.12:0)):100,d?d.buzz*(1+spd*.6+idle):30,run&&d?(gas?.11:.07):0);
+eng[0].osc.forEach(([o])=>{if(o.type!=sd.wave)o.type=sd.wave});
+eng[0].set(hz*sd.k,run&&!d?(gas?.2:.12)*sd.vol:0,(600+hz*(gas?9:4))*sd.cut);
 ai.forEach((a,i)=>{const d=a.g.position.distanceTo(me.g.position);eng[i+1].set(revs(a.v)*(1.08+i*.07),run&&!a.off?.12/(1+d*d/120):0,1500)});
 rush.gain.setTargetAtTime(run&&P.boosting?.5:0,A.currentTime,.08)}
 $('snd').onclick=()=>{mute=!mute;if(master)master.gain.value=mute?0:.5;$('snd').textContent='Sound: '+(mute?'off':'on');$('snd').blur()};
