@@ -2,6 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Owais Studio | Sunset Circuit</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="description" content="Play Sunset Circuit, a 3D browser racing game made by Owais. Race rivals, drift and boost.">
 <style>
 :root{color-scheme:dark;--ink:#fff;--panel:rgba(14,22,34,.65);--hot:#ffb13d}
@@ -63,23 +65,49 @@ button:focus-visible{outline:3px solid var(--ink)}
 #gfxBox button{display:block;width:100%;margin-top:9px;padding:11px;border-radius:8px;background:#233049;border:2px solid transparent}
 #gfxBox button[aria-pressed=true]{border-color:var(--hot)}
 #gfxNow{margin-top:10px;font-size:13px;color:#bac3d6}
-</style></head><body>
+
+/* ===== lobby: home + garage ===== */
+body.lobby .hud,body.lobby #info,body.lobby #speed,body.lobby .pad,body.lobby #fx,body.lobby #snd{display:none!important}
+#home{justify-content:space-between;background:linear-gradient(rgba(23,18,67,.85),transparent 34%,transparent 58%,rgba(9,13,24,.92));padding:calc(22px + env(safe-area-inset-top,0px)) 16px calc(22px + env(safe-area-inset-bottom,0px))}
+#home::before,#home::after{content:none}
+#home .brand{margin:0;font-size:20px;letter-spacing:6px}
+#home h1{margin:8px 0 0;font-size:clamp(46px,min(13vw,17vh),124px)}
+.opts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-top:auto}
+#home .opts button,#home .opts button.gfx,#garage button.big{min-width:170px;min-height:60px;margin:0;padding:14px 28px;font-size:21px;font-weight:900;border-radius:12px;background:#0e1622e6;color:#fff;border:2px solid #ffffff55}
+#home .opts #play,#garage button.big{background:var(--hot);color:#151a26;border-color:var(--hot)}
+#full{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:15;min-height:46px;padding:10px 16px;border-radius:10px;background:#0e1622e6;border:1px solid #ffffff66;font-size:15px;font-weight:800}
+#full[hidden],body:not(.lobby) #full{display:none}
+#garage{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(62px + env(safe-area-inset-top,0px)) 10px calc(14px + env(safe-area-inset-bottom,0px));pointer-events:none}
+#garage[hidden]{display:none}
+#garage>*{pointer-events:auto}
+#garage h2{margin:0;font-size:34px;font-style:italic;text-shadow:0 3px 12px #000}
+#garage .bottom{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;margin-top:auto}
+#carList{display:flex;gap:10px;max-width:100%;overflow-x:auto;touch-action:pan-x;padding:4px}
+#carList button{flex:0 0 auto;min-height:58px;padding:10px 18px;border-radius:12px;background:#0e1622e6;border:3px solid transparent;font-size:16px;font-weight:800}
+#carList button[aria-pressed=true]{border-color:var(--hot)}
+#colors[hidden]{display:none}
+#carStatus{min-height:20px;font-size:14px;text-shadow:0 2px 6px #000}
+#go,#menu button.gfx,#back{min-height:54px;padding-left:34px;padding-right:34px;font-size:19px}
+.pad{zoom:1.1}
+@media (max-width:700px),(max-height:380px){.pad{zoom:.74}}
+@media (max-width:400px){.pad{zoom:.66}}
+@media (max-height:500px){#home h1 br{display:none}#home h1{font-size:46px}#home .brand{font-size:15px}#home .opts button,#home .opts button.gfx{min-width:140px;min-height:52px;font-size:18px}#garage h2{display:none}}
+</style></head><body class="lobby">
 <main id="home">
-<div class="brand">OWAIS STUDIO</div>
-<h1>SUNSET<br>CIRCUIT</h1>
-<p class="sub">A 3D browser racing experience. Take the track, challenge three rivals, drift through the corners and hit the boost.</p>
-<div class="tags"><span>3D RACING</span><span>3 LAPS</span><span>3 RIVALS</span><span>DRIFT + BOOST</span></div>
-<button id="play">PLAY NOW ↗</button>
-<button class="gfx" type="button">⚙ Graphics</button>
-<div class="credit">CREATED BY OWAIS</div>
+<div><div class="brand">OWAIS STUDIO</div>
+<h1>SUNSET <br>CIRCUIT</h1></div>
+<div class="opts"><button id="play">▶ Play</button><button id="garageBtn">Garage</button><button class="gfx" type="button">⚙ Settings</button></div>
 </main>
+<section id="garage" hidden aria-label="Garage"><h2>Garage</h2>
+<div class="bottom"><div id="carStatus" role="status"></div><div id="colors"></div><div id="carList"></div><button class="big" id="garageDone">Select car</button></div></section>
+<button id="full" type="button">⛶ Full screen</button>
 <div id="gfxBox" role="dialog" aria-label="Graphics" hidden><div><b>Graphics</b>
 <button data-g="auto">Auto (recommended)</button><button data-g="low">Low (for phone)</button><button data-g="medium">Medium (balanced)</button><button data-g="high">High (best quality)</button>
 <p id="gfxNow"></p><button id="gfxClose">Done</button></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6fb"/><stop offset="1" stop-color="#4b5263"/></linearGradient><linearGradient id="btn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#333b4f"/><stop offset="1" stop-color="#0a0d15"/></linearGradient><linearGradient id="brk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d5202f"/><stop offset="1" stop-color="#4a050b"/></linearGradient><linearGradient id="gas" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12b977"/><stop offset="1" stop-color="#033d27"/></linearGradient><linearGradient id="rev" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff2d3d"/><stop offset="1" stop-color="#ffb13d"/></linearGradient><radialGradient id="face"><stop offset=".5" stop-color="#171d2c"/><stop offset="1" stop-color="#05070c"/></radialGradient><filter id="glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="900" height="440"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg><div id="info"><div><b id="pos">1</b><small id="of">/4</small></div><div><span id="lap">Lap 1 of 3</span><span id="tm">0:00.0</span></div></div><svg id="speed" viewBox="600 8 216 216" role="img" aria-label="Speedometer"><circle cx="708" cy="116" r="104" fill="url(#face)" stroke="url(#metal)" stroke-width="6"/><path d="M640.1 183.9L650.0 174.0" stroke="#fff" stroke-width="3"/><path d="M632.6 175.4L638.1 171.1" stroke="#fff" stroke-width="1"/><path d="M626.1 166.2L632.1 162.5" stroke="#fff" stroke-width="1"/><path d="M620.8 156.2L627.2 153.3" stroke="#fff" stroke-width="1"/><path d="M616.7 145.7L623.4 143.5" stroke="#fff" stroke-width="1"/><path d="M613.8 134.7L627.6 132.0" stroke="#fff" stroke-width="3"/><path d="M612.3 123.5L619.3 123.0" stroke="#fff" stroke-width="1"/><path d="M612.1 112.2L619.1 112.5" stroke="#fff" stroke-width="1"/><path d="M613.2 101.0L620.1 102.1" stroke="#fff" stroke-width="1"/><path d="M615.6 89.9L622.3 91.8" stroke="#fff" stroke-width="1"/><path d="M619.3 79.3L632.2 84.6" stroke="#fff" stroke-width="3"/><path d="M624.2 69.1L630.3 72.5" stroke="#fff" stroke-width="1"/><path d="M630.3 59.6L636.0 63.7" stroke="#fff" stroke-width="1"/><path d="M637.5 50.8L642.6 55.6" stroke="#fff" stroke-width="1"/><path d="M645.7 43.0L650.2 48.3" stroke="#fff" stroke-width="1"/><path d="M654.7 36.2L662.4 47.8" stroke="#fff" stroke-width="3"/><path d="M664.4 30.5L667.6 36.7" stroke="#fff" stroke-width="1"/><path d="M674.8 25.9L677.2 32.5" stroke="#fff" stroke-width="1"/><path d="M685.6 22.7L687.2 29.5" stroke="#fff" stroke-width="1"/><path d="M696.7 20.7L697.5 27.6" stroke="#fff" stroke-width="1"/><path d="M708.0 20.0L708.0 34.0" stroke="#fff" stroke-width="3"/><path d="M719.3 20.7L718.5 27.6" stroke="#fff" stroke-width="1"/><path d="M730.4 22.7L728.8 29.5" stroke="#fff" stroke-width="1"/><path d="M741.2 25.9L738.8 32.5" stroke="#fff" stroke-width="1"/><path d="M751.6 30.5L748.4 36.7" stroke="#fff" stroke-width="1"/><path d="M761.3 36.2L753.6 47.8" stroke="#fff" stroke-width="3"/><path d="M770.3 43.0L765.8 48.3" stroke="#fff" stroke-width="1"/><path d="M778.5 50.8L773.4 55.6" stroke="#fff" stroke-width="1"/><path d="M785.7 59.6L780.0 63.7" stroke="#fff" stroke-width="1"/><path d="M791.8 69.1L785.7 72.5" stroke="#fff" stroke-width="1"/><path d="M796.7 79.3L783.8 84.6" stroke="#fff" stroke-width="3"/><path d="M800.4 89.9L793.7 91.8" stroke="#fff" stroke-width="1"/><path d="M802.8 101.0L795.9 102.1" stroke="#fff" stroke-width="1"/><path d="M803.9 112.2L796.9 112.5" stroke="#ff2d3d" stroke-width="1"/><path d="M803.7 123.5L796.7 123.0" stroke="#ff2d3d" stroke-width="1"/><path d="M802.2 134.7L788.4 132.0" stroke="#ff2d3d" stroke-width="3"/><path d="M799.3 145.7L792.6 143.5" stroke="#ff2d3d" stroke-width="1"/><path d="M795.2 156.2L788.8 153.3" stroke="#ff2d3d" stroke-width="1"/><path d="M789.9 166.2L783.9 162.5" stroke="#ff2d3d" stroke-width="1"/><path d="M783.4 175.4L777.9 171.1" stroke="#ff2d3d" stroke-width="1"/><path d="M775.9 183.9L766.0 174.0" stroke="#ff2d3d" stroke-width="3"/><text x="659" y="170" font-size="15" fill="#cfd5e2" text-anchor="middle">0</text><text x="640" y="134" font-size="15" fill="#cfd5e2" text-anchor="middle">1</text><text x="644" y="95" font-size="15" fill="#cfd5e2" text-anchor="middle">2</text><text x="670" y="64" font-size="15" fill="#cfd5e2" text-anchor="middle">3</text><text x="708" y="52" font-size="15" fill="#cfd5e2" text-anchor="middle">4</text><text x="746" y="64" font-size="15" fill="#cfd5e2" text-anchor="middle">5</text><text x="772" y="95" font-size="15" fill="#cfd5e2" text-anchor="middle">6</text><text x="776" y="134" font-size="15" fill="#ff5a66" text-anchor="middle">7</text><text x="757" y="170" font-size="15" fill="#ff5a66" text-anchor="middle">8</text><path d="M637.3 186.7A100 100 0 1 1 803.1 85.1" fill="none" stroke="url(#rev)" stroke-width="5" filter="url(#glow)"/><path id="ndl" d="M708 116H800" stroke="#ff2d3d" stroke-width="4" filter="url(#glow)" transform="rotate(135 708 116)"/><circle cx="708" cy="116" r="46" fill="#07090f" stroke="#2b3245" stroke-width="2"/><text x="708" y="124" font-size="46" fill="#fff" text-anchor="middle" id="kmh">214</text><text x="708" y="143" font-size="14" fill="#8fa0bd" text-anchor="middle">km/h</text><text x="708" y="194" font-size="34" fill="#ffb13d" text-anchor="middle" id="gear">5</text><text x="708" y="210" font-size="13" fill="#8fa0bd" text-anchor="middle">gear</text></svg><div id="big"></div><button id="snd" class="hud" style="top:calc(56px + env(safe-area-inset-top,0px));right:10px;z-index:2">Sound: on</button><button id="fx" class="hud" style="top:calc(10px + env(safe-area-inset-top,0px));right:10px;z-index:2">Effects: on</button>
 <div class="pad" style="left:12px"><button data-k="l" aria-label="Steer left"><svg width="92" height="90" viewBox="0 0 92 90" aria-hidden="true"><rect x="3" y="3" width="86" height="84" rx="18" fill="url(#btn)" stroke="url(#metal)" stroke-width="3"/><rect x="9" y="8" width="74" height="34" rx="12" fill="#fff" fill-opacity=".09"/><g transform="translate(46.0 45.0)" fill="#fff"><path transform="scale(-1 1)" d="M-4 -22L18 0L-4 22L-12 14L2 0L-12 -14Z"/></g></svg></button><button data-k="r" aria-label="Steer right"><svg width="92" height="90" viewBox="0 0 92 90" aria-hidden="true"><rect x="3" y="3" width="86" height="84" rx="18" fill="url(#btn)" stroke="url(#metal)" stroke-width="3"/><rect x="9" y="8" width="74" height="34" rx="12" fill="#fff" fill-opacity=".09"/><g transform="translate(46.0 45.0)" fill="#fff"><path transform="scale(1 1)" d="M-4 -22L18 0L-4 22L-12 14L2 0L-12 -14Z"/></g></svg></button></div>
 <div class="pad" style="right:10px"><button data-k="b" aria-label="Nitro boost"><svg width="96" height="96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="#07101f" stroke="#263553" stroke-width="7"/><circle id="ring" cx="48" cy="48" r="44" fill="none" stroke="#2fd4ff" stroke-width="7" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 48 48)"/><path d="M54 18L30 52H46L42 78L68 40H51Z" fill="#fff"/></svg></button><button data-k="d" aria-label="Brake"><svg width="78" height="88" viewBox="0 0 78 88" aria-hidden="true"><rect x="3" y="3" width="72" height="82" rx="18" fill="url(#brk)" stroke="#ff6b73" stroke-width="3"/><rect x="9" y="8" width="60" height="33" rx="12" fill="#fff" fill-opacity=".09"/><g transform="translate(39.0 44.0)" fill="#fff"><rect x="-22" y="-18" width="44" height="8" rx="3"/><rect x="-22" y="-4" width="44" height="8" rx="3"/><rect x="-22" y="10" width="44" height="8" rx="3"/></g></svg></button><button data-k="u" aria-label="Accelerate"><svg width="94" height="122" viewBox="0 0 94 122" aria-hidden="true"><rect x="3" y="3" width="88" height="116" rx="18" fill="url(#gas)" stroke="#6dffc0" stroke-width="3"/><rect x="9" y="8" width="76" height="46" rx="12" fill="#fff" fill-opacity=".09"/><g transform="translate(47.0 61.0)" fill="#fff"><rect x="-22" y="-34" width="44" height="7" rx="3"/><rect x="-22" y="-19" width="44" height="7" rx="3"/><rect x="-22" y="-4" width="44" height="7" rx="3"/><rect x="-22" y="11" width="44" height="7" rx="3"/><rect x="-22" y="26" width="44" height="7" rx="3"/></g></svg></button></div>
-<div id="menu"><h1>Sunset Circuit</h1><p>3 laps, 3 rivals. Arrows or WASD to drive, Space to drift, Shift or N to boost, R to restart. Hit a rival to crash it and charge your boost.</p><p id="net">Solo race</p><div id="maps"></div><div id="colors"></div><p id="assetStatus">Loading car and sky…</p><button id="go">Start race</button><button class="gfx" type="button">⚙ Graphics</button><button id="back">Back to home</button></div>
+<div id="menu"><h1>Sunset Circuit</h1><p>3 laps, 3 rivals. Arrows or WASD to drive, Space to drift, Shift or N to boost, R to restart. Hit a rival to crash it and charge your boost.</p><p id="net">Solo race</p><div id="maps"></div><p id="assetStatus"></p><button id="go">Start race</button><button class="gfx" type="button">⚙ Graphics</button><button id="back">Back to home</button></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/RGBELoader.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 if(!window.THREE){document.getElementById('menu').textContent='The 3D library did not load. Check your connection and reload.';throw 0}
@@ -254,16 +282,52 @@ b.onclick=()=>{if(id!=mapId)location.search='?map='+id+'&c='+me.col};$('maps').a
 function springs(c,pitch,roll,heave,dt){const s=c.sus;[pitch,roll,heave].forEach((t,i)=>{s[i+3]+=((t-s[i])*90-s[i+3]*11)*dt;s[i]+=s[i+3]*dt});c.body.rotation.x=s[0];c.body.rotation.z=s[1];c.body.position.y=s[2]}
 
 const alertLine=t=>$('big').textContent=t;
-let custom;
-const useCar=b=>new T.GLTFLoader().parse(b,'',g=>{const m=g.scene,box3=new T.Box3().setFromObject(m),sz=box3.getSize(V()),wrap=new T.Group();
-const k=4.6/Math.max(sz.x,sz.z),mid=box3.getCenter(V());m.position.set(-mid.x,-box3.min.y,-mid.z);wrap.add(m);wrap.scale.setScalar(k);wrap.position.y=.03;if(sz.x>sz.z)wrap.rotation.y=Math.PI/2;
-m.traverse(o=>{if(o.isMesh)o.castShadow=true});if(custom)me.g.remove(custom);custom=wrap;me.g.add(wrap);me.body.visible=false;me.rims.forEach(r=>r.visible=false)},()=>alertLine('That .glb did not load'));
-/* default files: index.html ke saath repo mein rakhi hui */
-const load=(url,fn)=>fetch(url).then(r=>{if(!r.ok)throw Error(url);return r.arrayBuffer()}).then(fn);
-Promise.all([load('./rogland_clear_night_4k.hdr',useHDR),load('./track-day-coupe.glb',useCar)])
-.then(()=>{$('assetStatus').textContent='Default car and night sky loaded ✓'})
-.catch(()=>{$('assetStatus').textContent='Default files could not load. Check that the .hdr and .glb are beside index.html.'});
-
+/* boost flames, crashes and hits */
+[me,...ai].forEach(c=>{c.flame=bloom(c.body,0x3fa9ff,1.8,0,.45,-2.7);blooms.pop();c.flame.visible=false});
+/* ===== GARAGE: nayi car jodne ke liye yahan ek line add karo ===== */
+const CARS=[
+{id:'original',name:'Owais Original'},
+{id:'coupe',name:'Track Day Coupe',file:'track-day-coupe.glb',len:4.6},
+{id:'pearl',name:'Pearl Electric',file:'pearl-electric-supercar.glb',len:4.6},
+{id:'solo',name:'Solo Monoposto',file:'solo-monoposto.glb',len:4.8},
+{id:'flyer',name:'Sport Flyer',file:'sport-flyer.glb',len:4.6,fly:.25},
+{id:'bike',name:'Hover Bike',file:'hover-bike.glb',len:3,fly:.3}];
+let custom=null,car=null,loadNo=0,loading=false;
+function free(o){o.traverse(n=>{if(!n.isMesh)return;n.geometry.dispose();for(const m of [].concat(n.material)){for(const k in m)if(m[k]&&m[k].isTexture&&m[k]!==scene.environment)m[k].dispose();m.dispose()}})}
+function clearCar(){if(custom){me.g.remove(custom);free(custom);custom=null}car=null;me.body.visible=true;me.rims.forEach(r=>r.visible=true)}
+function setBusy(b,text){loading=b;$('go').disabled=$('garageDone').disabled=b;$('go').textContent=b?'Loading car…':'Start race';$('carStatus').textContent=text||''}
+function fit(gltf,info){const m=gltf.scene,junk=[];
+m.traverse(o=>{if(/^COL_|_LOD[1-9]/.test(o.name))junk.push(o)});junk.forEach(o=>o.parent&&o.parent.remove(o));
+const part=re=>{const a=[];m.traverse(o=>{if(re.test(o.name))a.push(o)});return a};
+const glow=part(/^Brake_Glow$/),flames=part(/^Nitro_Flame_\d$|^Jet_[A-Z]+$/),wheels=part(/^Wheel_(FL|FR|RL|RR)$/);
+const small=part(/Glow|Nitro_Flame|^Jet_|^Wash_/);small.forEach(o=>o.visible=false);
+const box3=new T.Box3().setFromObject(m),sz=box3.getSize(V()),mid=box3.getCenter(V()),wrap=new T.Group(),k=info.len/Math.max(sz.x,sz.z);
+m.position.set(-mid.x,-box3.min.y,-mid.z);wrap.add(m);wrap.scale.setScalar(k);if(sz.x>sz.z)wrap.rotation.y=Math.PI/2;
+m.traverse(o=>{if(o.isMesh)o.castShadow=true});
+let mixer=null;if(info.fly){const clip=T.AnimationClip.findByName(gltf.animations,'Hover');if(clip){mixer=new T.AnimationMixer(m);mixer.clipAction(clip).play()}}
+return{wrap,glow,flames,wheels,mixer,fly:info.fly||0}}
+function pickCar(id){const info=CARS.find(c=>c.id==id)||CARS[0],no=++loadNo;
+try{localStorage.setItem('sc-car',info.id)}catch(e){}
+[...$('carList').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id==info.id));
+$('colors').hidden=!!info.file;clearCar();
+if(!info.file){setBusy(false);$('assetStatus').textContent=info.name;return}
+me.body.visible=false;me.rims.forEach(r=>r.visible=false);setBusy(true,'Loading '+info.name+'…');
+const fail=()=>{if(no!=loadNo)return;clearCar();$('colors').hidden=false;setBusy(false,info.file+' did not load. Keep it beside index.html.');$('assetStatus').textContent='Using Owais Original'};
+new T.GLTFLoader().load('./'+info.file,g=>{if(no!=loadNo){free(g.scene);return}
+try{car=fit(g,info)}catch(e){fail();return}
+custom=car.wrap;me.g.add(custom);setBusy(false);$('assetStatus').textContent=info.name},
+e=>{if(no==loadNo&&e.total)$('carStatus').textContent='Loading '+info.name+' '+Math.min(99,Math.round(e.loaded/e.total*100))+'%'},fail)}
+const qx=new T.Quaternion(),AX=V(1,0,0);
+function animateCar(dt){if(!car)return;const v=state?P.v:0;
+qx.setFromAxisAngle(AX,v*dt/.44);car.wheels.forEach(w=>w.quaternion.premultiply(qx));
+if(car.mixer)car.mixer.update(dt*(1+Math.abs(v)/40));
+car.wrap.position.y=.03+(car.fly?car.fly+Math.sin(performance.now()/400)*.07:0);
+const boost=state&&P.boosting,brake=state==2&&K.d;
+car.flames.forEach(o=>{o.visible=!!boost;if(boost)o.scale.setScalar(.85+Math.random()*.3)});
+car.glow.forEach(o=>{o.visible=!!brake;if(brake)o.scale.setScalar(1)})}
+me.g.add(me.flame);
+for(const c of CARS){const b=document.createElement('button');b.textContent=c.name;b.dataset.id=c.id;b.onclick=()=>pickCar(c.id);$('carList').append(b)}
+fetch('./rogland_clear_night_4k.hdr').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(useHDR).catch(()=>{});
 /* effects: motion blur with a sharp window around your car */
 let fx=true,maxRatio=1.75;
 const rt=new T.WebGLRenderTarget(1,1,{samples:4});rt.texture.encoding=T.sRGBEncoding;
@@ -302,8 +366,6 @@ eng[0].set(hz,run?(gas?.2:.12):0,600+hz*(gas?9:4));
 ai.forEach((a,i)=>{const d=a.g.position.distanceTo(me.g.position);eng[i+1].set(revs(a.v)*(1.08+i*.07),run&&!a.off?.12/(1+d*d/120):0,1500)});
 rush.gain.setTargetAtTime(run&&P.boosting?.5:0,A.currentTime,.08)}
 $('snd').onclick=()=>{mute=!mute;if(master)master.gain.value=mute?0:.5;$('snd').textContent='Sound: '+(mute?'off':'on');$('snd').blur()};
-/* boost flames, crashes and hits */
-[me,...ai].forEach(c=>{c.flame=bloom(c.body,0x3fa9ff,1.8,0,.45,-2.7);blooms.pop();c.flame.visible=false});
 const CRASH=2.5,spin=c=>Math.pow(Math.max(c.crash,0)/CRASH,2)*Math.PI*2;
 function hit(att,vic){if(vic.crash>0||vic.safe>0||time<4)return;vic.safe=CRASH+2;att.boost=Math.min(1,att.boost+.5);crashSound(att==P||vic==P?.9:.25);if(vic.remote)return;vic.crash=CRASH;burst(vic==P?me:vic);}
 function collide(){const list=[[P,me],...ai.map(a=>[a,a])];
@@ -348,11 +410,21 @@ let state=0,P,time,count,steer=0;const LAPS=3;
 function place(car,k,lat,h){car.g.position.copy(pts[k]).addScaledVector(nor[k],lat);car.g.rotation.y=h??Math.atan2(tan[k].x,tan[k].z)}
 function reset(){const k=N-6;P={k,boost:0,crash:0,safe:0,prog:-6,v:0,h:Math.atan2(tan[k].x,tan[k].z),slide:0};place(me,k,[-4,4,-4,4][slot]);
 ai.forEach((a,i)=>{a.s=[-5,-13,-13][i]+0;a.v=0;a.done=0;a.boost=0;a.crash=0;a.safe=0;a.flame.visible=false;place(a,(N+a.s)%N,a.lane)});time=0;steer=0;$('big').textContent=''}
-function start(remote){audio();if(remote!==true)startId=Math.floor(Math.random()*1e9)+1;reset();state=1;count=3.5;$('menu').style.display='none';document.activeElement.blur()}
+function start(remote){if(loading&&remote!==true)return;$('home').style.display='none';$('garage').hidden=true;document.body.classList.remove('lobby');audio();if(remote!==true)startId=Math.floor(Math.random()*1e9)+1;reset();state=1;count=3.5;$('menu').style.display='none';document.activeElement.blur()}
 $('go').onclick=()=>start();
 /* home page: map badalne par seedha race menu dikhe */
 if(Q.has('map'))$('home').style.display='none';
-$('play').onclick=()=>{$('home').style.display='none'};
+if(!Q.has('map'))$('menu').style.display='none';
+$('play').onclick=()=>{$('home').style.display='none';$('menu').style.display='flex'};
+$('garageBtn').onclick=()=>{$('home').style.display='none';$('garage').hidden=false};
+$('garageDone').onclick=()=>{$('garage').hidden=true;$('home').style.display='flex'};
+/* full screen */
+const root=document.documentElement,goFull=root.requestFullscreen||root.webkitRequestFullscreen,fsNow=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const touch=matchMedia('(pointer:coarse)').matches;$('full').hidden=!touch||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
+$('full').onclick=async()=>{if(!goFull){alert('iPhone: Share button dabao, phir "Add to Home Screen". Wahan se game full screen khulega.');return}
+try{if(fsNow())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);else{await goFull.call(root);if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}}catch(e){}};
+let saved='coupe';try{saved=localStorage.getItem('sc-car')||saved}catch(e){}
+pickCar(saved);
 $('back').onclick=()=>{location.href=location.pathname};
 const fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
 function step(dt){
@@ -395,7 +467,7 @@ const camPos=V(0,20,0),look=V(0,0,0);let last=performance.now();
 function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;step(dt);net(dt);pose(me,P);ai.forEach(a=>pose(a,a));fire(dt);
 const p=me.g.position.clone().setY(0),h=state&&P.crash>0?P.h:me.g.rotation.y,f=V(Math.sin(h),0,Math.cos(h));
 let want,aim;
-if(!state){const a=now/5000;want=p.clone().add(V(Math.sin(a)*8,2.4,Math.cos(a)*8));aim=p.clone().add(V(0,.4,0))}
+if(!state){const a=now/5000;const far=8*Math.max(1,Math.min(1.7,1/cam.aspect));want=p.clone().add(V(Math.sin(a)*far,2.4,Math.cos(a)*far));aim=p.clone().add(V(0,.4,0))}
 else{want=p.clone().addScaledVector(f,-8.5).add(V(0,3.3,0));aim=p.clone().addScaledVector(f,5).add(V(0,1,0))}
 const s=1-Math.exp(-dt*(state?9:3));camPos.lerp(want,s);look.lerp(aim,state?1-Math.exp(-dt*14):s);cam.position.copy(camPos);const sh=fx&&state?Math.pow(Math.abs(P.v)/76,3)*.035:0;cam.position.x+=(Math.random()-.5)*sh;cam.position.y+=(Math.random()-.5)*sh;cam.lookAt(look);
 const fov=62+(state&&fx?Math.abs(P.v)*.18:0);if(Math.abs(cam.fov-fov)>.1){cam.fov=fov;cam.updateProjectionMatrix()}
@@ -407,7 +479,7 @@ const sv=Math.abs(P.v),gr=Math.min(5,Math.floor(sv/17)),rp=state?Math.min(1,.12+
 $('kmh').textContent=Math.round(sv*3.6);$('gear').textContent=P.v<-.5?'R':gr+1;
 $('ndl').setAttribute('transform','rotate('+(135+rp*270).toFixed(1)+' 708 116)');
 $('ring').setAttribute('stroke-dasharray',(P.boost*100).toFixed(0)+' 100');
-sound();draw(state?Math.abs(P.v):0);requestAnimationFrame(frame)}
+animateCar(dt);sound();draw(state?Math.abs(P.v):0);requestAnimationFrame(frame)}
 reset();requestAnimationFrame(frame);
 
 /* ===== graphics menu ===== */
