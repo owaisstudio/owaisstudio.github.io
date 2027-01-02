@@ -92,6 +92,8 @@ body.lobby .hud,body.lobby #info,body.lobby #speed,body.lobby .pad,body.lobby #f
 @media (max-width:700px),(max-height:380px){.pad{zoom:.74}}
 @media (max-width:400px){.pad{zoom:.66}}
 @media (max-height:500px){#home h1 br{display:none}#home h1{font-size:46px}#home .brand{font-size:15px}#home .opts button,#home .opts button.gfx{min-width:140px;min-height:52px;font-size:18px}#garage h2{display:none}}
+#leave{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:45%;z-index:16;min-height:60px;padding:14px 24px;border-radius:12px;background:#ffb13d;color:#151a26;border:0;font-size:20px;font-weight:900}
+#leave[hidden]{display:none}
 </style></head><body class="lobby">
 <main id="home">
 <div><div class="brand">OWAIS STUDIO</div>
@@ -100,6 +102,7 @@ body.lobby .hud,body.lobby #info,body.lobby #speed,body.lobby .pad,body.lobby #f
 </main>
 <section id="garage" hidden aria-label="Garage"><h2>Garage</h2>
 <div class="bottom"><div id="carStatus" role="status"></div><div id="colors"></div><div id="carList"></div><button class="big" id="garageDone">Select car</button></div></section>
+<button id="leave" type="button" hidden>◀ Back</button>
 <button id="full" type="button">⛶ Full screen</button>
 <div id="gfxBox" role="dialog" aria-label="Graphics" hidden><div><b>Graphics</b>
 <button data-g="auto">Auto (recommended)</button><button data-g="low">Low (for phone)</button><button data-g="medium">Medium (balanced)</button><button data-g="high">High (best quality)</button>
@@ -411,15 +414,21 @@ for(const o of parts){if(o.life<=0)continue;o.life-=dt;if(o.life<=0){o.q.visible
 if(o.smoke){m.color.setRGB(.05,.05,.06);m.opacity=.5*(1-t)}else if(o.blue){m.color.setRGB(Math.max(0,.5-t),Math.max(.25,.85-t*.7),1);m.opacity=1-t}else{m.color.setRGB(1,Math.max(.08,.9-t*1.1),Math.max(0,.6-t*2));m.opacity=1-t}}}
 /* jump, roll over, rest on the roof, then flip back */
 /* jump ramps and nitro pickups */
-const ramps=[[150,-3],[390,3],[640,0]],picks=[[80,3],[230,-4],[320,0],[500,4],[580,-3],[760,2]].map(([k,l])=>{const g=new T.Group();g.position.copy(pts[k]).addScaledVector(nor[k],l);
-const m=new T.Mesh(new T.CylinderGeometry(.35,.35,1.1,12),std({color:0x1f8fff,emissive:0x1060ff,emissiveIntensity:2}));m.position.y=1;g.add(m);bloom(g,0x3fa9ff,3,0,1,0);blooms.pop();scene.add(g);return{g,m,wait:0}});
+const ramps=[[150,-3],[390,3],[640,0]],picks=[[130,3],[430,-4],[720,2]].map(([k,l])=>{const g=new T.Group(),m=new T.Group();g.position.copy(pts[k]).addScaledVector(nor[k],l);
+const glass=std({color:0xcfefff,roughness:.05,metalness:.2,transparent:true,opacity:.32,depthWrite:false}),liquid=std({color:0x1b8cff,emissive:0x0a55dd,emissiveIntensity:1.4,roughness:.2}),cap=std({color:0xd0d6e0,metalness:1,roughness:.25});
+const part=(rt,rb,h,mat,y)=>{const o=new T.Mesh(new T.CylinderGeometry(rt,rb,h,20),mat);o.position.y=y;m.add(o)};
+part(.34,.34,.72,liquid,-.08);part(.42,.42,1,glass,0);part(.16,.42,.3,glass,.65);part(.16,.16,.24,glass,.92);part(.2,.2,.14,cap,1.1);
+const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.fillStyle='#fff';x.strokeStyle='#06306e';x.lineWidth=8;x.beginPath();
+[[74,8],[30,72],[60,72],[50,120],[100,52],[68,52]].forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.closePath();x.stroke();x.fill();
+const icon=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),depthWrite:false}));icon.scale.set(.75,.75,1);icon.renderOrder=3;icon.position.y=0;m.add(icon);icon.material.depthTest=false;
+m.position.y=1.4;g.add(m);bloom(g,0x3fa9ff,2.4,0,1.4,0);blooms.pop();scene.add(g);return{g,m,lap:null}});
 const wedge=new T.BufferGeometry();{const a=[-2.5,0,-3],b=[2.5,0,-3],c=[2.5,1.4,3],d=[-2.5,1.4,3],e=[-2.5,0,3],f=[2.5,0,3];
 wedge.setAttribute('position',new T.Float32BufferAttribute([a,d,c,a,c,b,e,f,c,e,c,d,a,e,d,b,c,f].flat(),3));wedge.computeVertexNormals()}
 for(const [k,l] of ramps){const m=new T.Mesh(wedge,std({color:0xffb13d,roughness:.5,side:T.DoubleSide}));m.position.copy(pts[k]).addScaledVector(nor[k],l);m.position.y=.05;m.rotation.y=Math.atan2(tan[k].x,tan[k].z);scene.add(m)}
 function extras(dt){const list=[[me,P],...ai.map(a=>[a,a])];
-for(const q of picks){q.wait-=dt;q.g.visible=q.wait<=0;q.m.rotation.y+=dt*3}
+const lap=Math.floor(P.prog/N);for(const q of picks){if(state<2||(q.lap!==null&&lap>q.lap))q.lap=null;q.g.visible=q.lap===null;q.m.rotation.y+=dt*1.6;q.m.position.y=1.4+Math.sin(performance.now()/350+q.g.position.x)*.25}
 for(const [c,st] of list){if(st.off||st.remote)continue;const pos=c.g.position;
-for(const q of picks)if(q.wait<=0&&Math.hypot(pos.x-q.g.position.x,pos.z-q.g.position.z)<2.6){q.wait=5;st.boost=Math.min(1,st.boost+.5)}
+for(const q of picks)if(state==2&&q.lap===null&&Math.hypot(pos.x-q.g.position.x,pos.z-q.g.position.z)<2.6){q.lap=lap;q.g.visible=false;st.boost=Math.min(1,st.boost+.25)}
 st.jy=st.jy||0;st.vy=st.vy||0;
 if(state==2&&st.jy==0&&st.crash<=0&&st.v>20)for(const [k,l] of ramps){const d=V(pos.x-pts[k].x,0,pos.z-pts[k].z),along=d.dot(tan[k]);if(along>0&&along<4&&Math.abs(d.dot(nor[k])-l)<2.8)st.vy=5+st.v*.09}
 if(st.vy||st.jy){st.vy-=22*dt;st.jy+=st.vy*dt;if(st.jy<=0){st.jy=0;st.vy=0}}}}
@@ -429,7 +438,7 @@ function debris(c){for(const b of bits){b.m.position.copy(c.g.position).add(V(0,
 function moveBits(dt){for(const b of bits){if(b.life<=0)continue;b.life-=dt;b.v.y-=20*dt;b.m.position.addScaledVector(b.v,dt);if(b.m.position.y<.1){b.m.position.y=.1;b.v.y*=-.35;b.v.x*=.9;b.v.z*=.9}b.m.rotation.x+=dt*9;b.m.rotation.z+=dt*7;b.m.visible=b.life>0}}
 function pose(c,st){const t=st.crash>0?CRASH-st.crash:-1;let roll=0,y=0;
 if(t>=0){const u=Math.min(t/1.2,1);roll=(1-Math.pow(1-u,2))*Math.PI*2;y=Math.sin(u*Math.PI)*2.6+.75*(1-Math.cos(roll))+(t>1.2&&t<1.7?Math.sin((t-1.2)*2*Math.PI)*.5:0)}y+=st.jy||0;
-c.g.rotation.order='YXZ';c.g.rotation.z=roll;c.g.position.y=y;for(const o of c.g.children)if(o.isMesh)o.visible=t<0}
+c.g.rotation.order='YXZ';const tilt=st.jy>0?-T.MathUtils.clamp((st.vy||0)*.06,-.22,.4):0;st.tilt=(st.tilt||0)+(tilt-(st.tilt||0))*.18;c.g.rotation.x=st.tilt;c.g.rotation.z=roll;c.g.position.y=y;for(const o of c.g.children)if(o.isMesh)o.visible=t<0}
 /* multiplayer: each player sends their own car */
 let room=null,slot=0,startId=0,sent=0;const seen={};
 if(window.claude&&window.claude.use)window.claude.use('room').then(r=>room=r).catch(()=>{});
@@ -455,6 +464,7 @@ function reset(){const k=N-6;P={k,boost:0,crash:0,safe:0,prog:-6,v:0,h:Math.atan
 ai.forEach((a,i)=>{a.s=[-5,-13,-13][i]+0;a.v=0;a.done=0;a.boost=0;a.crash=0;a.safe=0;a.flame.visible=false;place(a,(N+a.s)%N,a.lane)});time=0;steer=0;$('big').textContent=''}
 function start(remote){if(loading&&remote!==true)return;$('home').style.display='none';$('garage').hidden=true;document.body.classList.remove('lobby');audio();if(remote!==true)startId=Math.floor(Math.random()*1e9)+1;reset();state=1;count=3.5;$('menu').style.display='none';document.activeElement.blur()}
 $('go').onclick=()=>start();
+$('leave').onclick=()=>{reset();state=0;$('big').innerHTML='';$('big').style.pointerEvents='none';$('leave').hidden=true;document.body.classList.add('lobby');$('menu').style.display='none';$('home').style.display='flex'};
 /* home page: map badalne par seedha race menu dikhe */
 if(Q.has('map'))$('home').style.display='none';
 if(!Q.has('map'))$('menu').style.display='none';
@@ -522,7 +532,7 @@ const sv=Math.abs(P.v),gr=Math.min(5,Math.floor(sv/17)),rp=state?Math.min(1,.12+
 $('kmh').textContent=Math.round(sv*3.6);$('gear').textContent=P.v<-.5?'R':gr+1;
 $('ndl').setAttribute('transform','rotate('+(135+rp*270).toFixed(1)+' 708 116)');
 $('ring').setAttribute('stroke-dasharray',(P.boost*100).toFixed(0)+' 100');
-extras(dt);moveBits(dt);animateCar(dt);sound();draw(state?Math.abs(P.v):0);requestAnimationFrame(frame)}
+extras(dt);moveBits(dt);$('leave').hidden=state!=3;animateCar(dt);sound();draw(state?Math.abs(P.v):0);requestAnimationFrame(frame)}
 reset();requestAnimationFrame(frame);
 
 /* ===== graphics menu ===== */
