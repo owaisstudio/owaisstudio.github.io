@@ -108,7 +108,7 @@ body.lobby .hud,body.lobby #info,body.lobby #speed,body.lobby .pad,body.lobby #f
 <div class="bottom"><div id="carStatus" role="status"></div><div id="colors"></div><div id="carList"></div><button class="big" id="garageDone">Select car</button></div></section>
 <button id="leave" type="button" hidden>◀ Back</button>
 <section id="mp" hidden><div><h2>Play with Friend</h2><p id="mpInfo"></p><p id="mpCount"></p>
-<button id="mpCreate">Create room</button><button id="mpShare" hidden>Share link</button><button id="mpCopy" hidden>Copy link</button><button id="mpStart" hidden>Start race now</button><button id="mpClose">Back</button></div></section>
+<button id="mpCreate">Create room</button><button id="mpShare" hidden>Share link</button><button id="mpCopy" hidden>Copy link</button><button id="mpReady" hidden>I’m ready</button><button id="mpStart" hidden disabled>Start race now</button><button id="mpClose">Back</button></div></section>
 <button id="full" type="button">⛶ Full screen</button>
 <div id="gfxBox" role="dialog" aria-label="Graphics" hidden><div><b>Graphics</b>
 <button data-g="auto">Auto (recommended)</button><button data-g="low">Low (for phone)</button><button data-g="medium">Medium (balanced)</button><button data-g="high">High (great quality)</button><button data-g="ultra">Ultra (powerful device only)</button>
@@ -447,9 +447,11 @@ const wedge=new T.BufferGeometry();{const a=[-2.5,0,-3],b=[2.5,0,-3],c=[2.5,1.4,
 wedge.setAttribute('position',new T.Float32BufferAttribute([a,d,c,a,c,b,e,f,c,e,c,d,a,e,d,b,c,f].flat(),3));wedge.computeVertexNormals()}
 for(const [k,l] of ramps){const m=new T.Mesh(wedge,std({color:0xffb13d,roughness:.5,side:T.DoubleSide}));m.position.copy(pts[k]).addScaledVector(nor[k],l);m.position.y=.05;m.rotation.y=Math.atan2(tan[k].x,tan[k].z);scene.add(m)}
 function extras(dt){const list=[[me,P],...ai.map(a=>[a,a])];
-const lap=Math.floor(P.prog/N);for(const q of picks){if(state<2||(q.lap!==null&&lap>q.lap))q.lap=null;q.g.visible=q.lap===null;q.m.rotation.y+=dt*1.6;q.m.position.y=1.4+Math.sin(performance.now()/350+q.g.position.x)*.25}
-for(const [c,st] of list){if(st.off||st.remote)continue;const pos=c.g.position;
-for(const q of picks)if(state==2&&q.lap===null&&Math.hypot(pos.x-q.g.position.x,pos.z-q.g.position.z)<2.6){q.lap=lap;q.g.visible=false;st.boost=Math.min(1,st.boost+.25)}
+let lapDone=false;for(const [st,s] of [[P,P.prog],...ai.map(a=>[a,a.s])]){const l=Math.floor(s/N)||0;if(state==2&&!st.off&&l>=1&&l>(st.seen||0))lapDone=true;st.seen=state<2?0:Math.max(st.seen||0,l)}
+for(const q of picks){if(state<2||lapDone)q.lap=null;q.g.visible=q.lap===null;q.m.rotation.y+=dt*1.6;q.m.position.y=1.4+Math.sin(performance.now()/350+q.g.position.x)*.25}
+for(const [c,st] of list){if(st.off)continue;const pos=c.g.position;
+if(st.remote){for(const q of picks)if(state==2&&Math.hypot(pos.x-q.g.position.x,pos.z-q.g.position.z)<2.6){q.lap=1;q.g.visible=false}continue}
+for(const q of picks)if(state==2&&q.lap===null&&Math.hypot(pos.x-q.g.position.x,pos.z-q.g.position.z)<2.6){q.lap=1;q.g.visible=false;st.boost=Math.min(1,st.boost+.25)}
 st.jy=st.jy||0;st.vy=st.vy||0;
 if(state==2&&st.jy==0&&st.crash<=0&&st.v>20)for(const [k,l] of ramps){const d=V(pos.x-pts[k].x,0,pos.z-pts[k].z),along=d.dot(tan[k]);if(along>0&&along<4&&Math.abs(d.dot(nor[k])-l)<2.8)st.vy=5+st.v*.09}
 if(st.vy||st.jy){st.vy-=22*dt;st.jy+=st.vy*dt;if(st.jy<=0){st.jy=0;st.vy=0}}}}
@@ -461,7 +463,7 @@ function pose(c,st){const t=st.crash>0?CRASH-st.crash:-1;let roll=0,y=0;
 if(t>=0){const u=Math.min(t/1.2,1);roll=(1-Math.pow(1-u,2))*Math.PI*2;y=Math.sin(u*Math.PI)*2.6+.75*(1-Math.cos(roll))+(t>1.2&&t<1.7?Math.sin((t-1.2)*2*Math.PI)*.5:0)}y+=st.jy||0;
 c.g.rotation.order='YXZ';const tilt=st.jy>0?-T.MathUtils.clamp((st.vy||0)*.06,-.22,.4):0;st.tilt=(st.tilt||0)+(tilt-(st.tilt||0))*.18;c.g.rotation.x=st.tilt;c.g.rotation.z=roll;c.g.position.y=y;for(const o of c.g.children)if(o.isMesh)o.visible=t<0}
 /* multiplayer: each player sends their own car */
-let room=null,slot=0,startId=0,sent=0;const seen={};
+let ready=false,room=null,slot=0,startId=0,sent=0;const seen={};
 const num=x=>Number.isFinite(x)?x:0;
 function net(dt){if(!room)return;const all=room.peers(),mine=all.findIndex(p=>p.sameTab);
 slot=Math.max(0,mine)%4;const others=all.filter(p=>!p.sameTab&&p.presence.c).slice(0,3),guest=!room.host;
@@ -477,7 +479,7 @@ const dx=me.g.position.x-to.x,dz=me.g.position.z-to.z,r=Math.hypot(dx,dz);if(sta
 for(const p of others){const id=num(p.presence.go);if(p.peer in seen&&id&&id!=seen[p.peer]&&id!=startId){startId=id;start(true)}seen[p.peer]=id}
 const now=performance.now();if(now-sent>60){sent=now;const q=me.g.position;
 const botList=room.host?ai.slice(others.length).map(a=>({x:a.g.position.x,z:a.g.position.z,h:a.g.rotation.y,v:a.v,s:a.s,cr:Math.max(0,a.crash),b:!!a.boosting,d:!!a.done})):[];
-room.presence({go:startId,car:selected,bots:botList,c:{x:q.x,z:q.z,h:me.g.rotation.y,v:P.v,s:P.prog,cr:Math.max(0,P.crash),b:!!P.boosting,col:me.col,d:state==3}})}}
+room.presence({go:startId,rd:ready,car:selected,bots:botList,c:{x:q.x,z:q.z,h:me.g.rotation.y,v:P.v,s:P.prog,cr:Math.max(0,P.crash),b:!!P.boosting,col:me.col,d:state==3}})}}
 
 /* friend ki chuni hui car dikhao */
 function friendCar(a,id){const info=CARS.find(c=>c.id==id&&c.file),want=info?info.id:null;if((a.carId||null)===want)return;a.carId=want;
@@ -487,33 +489,38 @@ new T.GLTFLoader().load('./'+info.file,g=>{if(a.carId!==want){free(g.scene);retu
 const PRE='sunsetcircuit-owais-';let peer=null,autoAt=0,had=0,link='';
 const say=t=>$('mpInfo').textContent=t;
 function openMp(){$('home').style.display='none';$('menu').style.display='none';$('mp').hidden=false}
-function dropRoom(msg){room=null;slot=0;autoAt=had=0;if(peer){peer.destroy();peer=null}ai.forEach(a=>{a.remote=null;friendCar(a,null)});$('mpCreate').hidden=false;['mpShare','mpCopy','mpStart'].forEach(i=>$(i).hidden=true);$('mpCount').textContent='';say(msg||'Room banao aur dost ko link bhejo. Max 4 players, khali jagah par bots.')}
-function makeRoom(){if(!window.Peer){say('Internet check karo aur page refresh karo.');return}dropRoom('Room ban raha hai…');$('mpCreate').hidden=true;
+function dropRoom(msg){room=null;slot=0;autoAt=had=0;if(peer){peer.destroy();peer=null}ai.forEach(a=>{a.remote=null;friendCar(a,null)});$('mpCreate').hidden=false;['mpShare','mpCopy','mpStart'].forEach(i=>$(i).hidden=true);$('mpCount').textContent='';say(msg||'Create a room and send the link to your friends. Up to 4 players; bots fill empty places.')}
+function makeRoom(){if(!window.Peer){say('Check your internet and refresh the page.');return}dropRoom('Creating room…');$('mpCreate').hidden=true;
 const code=Math.random().toString(36).slice(2,7).toUpperCase(),links=new Map();let mineData={},last=0;
 peer=new Peer(PRE+code);
-peer.on('error',()=>dropRoom('Room nahi bana, dobara try karo.'));
+peer.on('error',()=>dropRoom('Could not create the room. Try again.'));
 peer.on('disconnected',()=>{if(peer&&!peer.destroyed)peer.reconnect()});
-peer.on('open',()=>{link=location.origin+location.pathname+'?map='+mapId+'&room='+code;say('Room '+code+' ready. Is tab ko khula rakho. '+link);['mpShare','mpCopy','mpStart'].forEach(i=>$(i).hidden=false);
+peer.on('open',()=>{link=location.origin+location.pathname+'?map='+mapId+'&room='+code;say('Room '+code+' is ready. Keep this tab open. '+link);['mpShare','mpCopy','mpStart'].forEach(i=>$(i).hidden=false);
 room={host:true,peers:()=>[{peer:'host',sameTab:true,presence:mineData},...[...links.values()].map(l=>({peer:l.id,presence:l.data}))],
 presence:d=>{mineData=d;const list=[{id:'host',d},...[...links.values()].map(l=>({id:l.id,d:l.data}))];links.forEach(l=>l.c.open&&l.c.send({list}))}}});
 peer.on('connection',c=>{if(links.size>=3){c.on('open',()=>{c.send({full:true});setTimeout(()=>c.close(),500)});return}
 const l={c,id:c.peer,data:{}};links.set(c.peer,l);c.on('data',d=>l.data=d);c.on('close',()=>links.delete(c.peer))})}
-function joinRoom(code){openMp();dropRoom('Room '+code+' se jud rahe hain…');$('mpCreate').hidden=true;if(!window.Peer){say('Internet check karo aur page refresh karo.');return}
-peer=new Peer();peer.on('error',()=>dropRoom('Room nahi mila. Host se naya link mango.'));
+function joinRoom(code){openMp();dropRoom('Room '+code+' — joining…');$('mpCreate').hidden=true;if(!window.Peer){say('Check your internet and refresh the page.');return}
+peer=new Peer();peer.on('error',()=>dropRoom('Room not found. Ask the host for a new link.'));
 peer.on('open',id=>{const c=peer.connect(PRE+code,{serialization:'json'});let list=[];
-c.on('open',()=>{say('Jud gaye! Garage se car chun sakte ho. Host race start karega.');room={host:false,peers:()=>list.map(x=>({peer:x.id,sameTab:x.id==id,presence:x.d})),presence:d=>c.open&&c.send(d)}});
-c.on('data',m=>{if(m.full){dropRoom('Room full hai.');return}list=m.list});
-c.on('close',()=>{if(room)dropRoom('Host chala gaya, room band.')})})}
+c.on('open',()=>{say('You’re in! Pick your car in the Garage, then tap “I’m ready”.');room={host:false,peers:()=>list.map(x=>({peer:x.id,sameTab:x.id==id,presence:x.d})),presence:d=>c.open&&c.send(d)}});
+c.on('data',m=>{if(m.full){dropRoom('The room is full.');return}list=m.list});
+c.on('close',()=>{if(room)dropRoom('The host left, so the room is closed.')})})}
 $('friendsBtn').onclick=()=>{openMp();if(!room)dropRoom()};
 $('mpCreate').onclick=makeRoom;
 $('mpClose').onclick=()=>{$('mp').hidden=true;$('home').style.display='flex'};
-$('mpCopy').onclick=()=>navigator.clipboard.writeText(link).then(()=>$('mpCopy').textContent='Copied ✓').catch(()=>prompt('Link copy karo',link));
-$('mpShare').onclick=()=>navigator.share?navigator.share({title:'Sunset Circuit',text:'Aao race lagate hain!',url:link}).catch(()=>{}):$('mpCopy').click();
+$('mpCopy').onclick=()=>navigator.clipboard.writeText(link).then(()=>$('mpCopy').textContent='Copied ✓').catch(()=>prompt('Copy this link',link));
+$('mpShare').onclick=()=>navigator.share?navigator.share({title:'Sunset Circuit',text:'Come race me!',url:link}).catch(()=>{}):$('mpCopy').click();
 $('mpStart').onclick=()=>start();
-setInterval(()=>{if(!room)return;const n=room.peers().filter(p=>p.sameTab||p.presence.c).length;$('mpCount').textContent='Players: '+n+'/4';
-if(!room.host||(state!=0&&state!=3)){autoAt=0;had=n;return}
-if(n>had&&n>1){const t=Date.now()+(n==4?3000:10000);autoAt=autoAt?Math.min(autoAt,t):t}had=n;if(n<2)autoAt=0;
-if(autoAt){const left=Math.ceil((autoAt-Date.now())/1000);$('mpCount').textContent+=' · race '+Math.max(0,left)+'s mein';if(left<=0&&!loading){autoAt=0;start()}}},250);
+$('mpReady').onclick=()=>{ready=!ready};
+setInterval(()=>{if(!room){$('mpReady').hidden=true;ready=false;return}
+const all=room.peers().filter(p=>p.sameTab||p.presence.c),guests=all.filter(p=>room.host?!p.sameTab:p.peer!='host');
+const done=guests.filter(p=>p.sameTab?ready:p.presence.rd).length,ok=guests.length>0&&done==guests.length,idle=state==0||state==3;
+$('mpReady').hidden=room.host;$('mpReady').textContent=ready?'Ready ✓ (tap to cancel)':'I’m ready';
+$('mpStart').disabled=!ok;
+$('mpCount').textContent='Players: '+all.length+'/4'+(guests.length?' · Ready: '+done+'/'+guests.length:' · Waiting for friends');
+if(!room.host||!idle||!ok||all.length<4){autoAt=0;return}
+if(!autoAt)autoAt=Date.now()+3000;else if(Date.now()>=autoAt&&!loading){autoAt=0;start()}},250);
 if(Q.get('room'))setTimeout(()=>joinRoom(Q.get('room').toUpperCase()),0);
 
 /* race */
@@ -521,7 +528,7 @@ let state=0,P,time,count,steer=0;const LAPS=3;
 function place(car,k,lat,h){car.g.position.copy(pts[k]).addScaledVector(nor[k],lat);car.g.rotation.y=h??Math.atan2(tan[k].x,tan[k].z)}
 function reset(){const k=N-6;P={k,boost:0,crash:0,safe:0,prog:-6,v:0,h:Math.atan2(tan[k].x,tan[k].z),slide:0};place(me,k,[-4,4,-4,4][slot]);
 ai.forEach((a,i)=>{a.s=[-5,-13,-13][i]+0;a.v=0;a.done=0;a.boost=0;a.crash=0;a.safe=0;a.flame.visible=false;place(a,(N+a.s)%N,a.lane)});time=0;steer=0;$('big').textContent=''}
-function start(remote){if(loading&&remote!==true)return;$('home').style.display='none';$('mp').hidden=true;$('garage').hidden=true;document.body.classList.remove('lobby');audio();if(remote!==true)startId=Math.floor(Math.random()*1e9)+1;reset();state=1;count=3.5;$('menu').style.display='none';document.activeElement.blur()}
+function start(remote){if(loading&&remote!==true)return;ready=false;$('home').style.display='none';$('mp').hidden=true;$('garage').hidden=true;document.body.classList.remove('lobby');audio();if(remote!==true)startId=Math.floor(Math.random()*1e9)+1;reset();state=1;count=3.5;$('menu').style.display='none';document.activeElement.blur()}
 $('go').onclick=()=>start();
 $('leave').onclick=()=>{reset();state=0;$('big').innerHTML='';$('big').style.pointerEvents='none';$('leave').hidden=true;document.body.classList.add('lobby');$('menu').style.display='none';if(room)openMp();else $('home').style.display='flex'};
 /* home page: map badalne par seedha race menu dikhe */
@@ -533,7 +540,7 @@ $('garageDone').onclick=()=>{$('garage').hidden=true;if(room)openMp();else $('ho
 /* full screen */
 const root=document.documentElement,goFull=root.requestFullscreen||root.webkitRequestFullscreen,fsNow=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const touch=matchMedia('(pointer:coarse)').matches;$('full').hidden=!touch||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
-$('full').onclick=async()=>{if(!goFull){alert('iPhone: Share button dabao, phir "Add to Home Screen". Wahan se game full screen khulega.');return}
+$('full').onclick=async()=>{if(!goFull){alert('On iPhone: tap Share, then “Add to Home Screen”. Open the game from there for full screen.');return}
 try{if(fsNow())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);else{await goFull.call(root);if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}}catch(e){}};
 let saved='coupe';try{saved=localStorage.getItem('sc-car')||saved}catch(e){}
 pickCar(saved);
