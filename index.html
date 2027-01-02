@@ -94,15 +94,21 @@ body.lobby .hud,body.lobby #info,body.lobby #speed,body.lobby .pad,body.lobby #f
 @media (max-height:500px){#home h1 br{display:none}#home h1{font-size:46px}#home .brand{font-size:15px}#home .opts button,#home .opts button.gfx{min-width:140px;min-height:52px;font-size:18px}#garage h2{display:none}}
 #leave{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:45%;z-index:16;min-height:60px;padding:14px 24px;border-radius:12px;background:#ffb13d;color:#151a26;border:0;font-size:20px;font-weight:900}
 #leave[hidden]{display:none}
+#mp{position:fixed;inset:0;z-index:11;display:flex;align-items:center;justify-content:center;background:#000a;padding:12px}
+#mp div{background:#121a2a;border:1px solid #34425d;border-radius:14px;padding:14px;width:min(360px,100%);max-height:94vh;overflow-y:auto;touch-action:pan-y;text-align:center}
+#mp button{display:block;width:100%;margin-top:9px;min-height:48px;border-radius:10px;border:0;background:#233049;color:#fff;font-size:17px;font-weight:800}
+#mp[hidden],#mp button[hidden]{display:none}#mp h2,#mp p{margin:4px 0;word-break:break-all}
 </style></head><body class="lobby">
 <main id="home">
 <div><div class="brand">OWAIS STUDIO</div>
 <h1>SUNSET <br>CIRCUIT</h1></div>
-<div class="opts"><button id="play">▶ Play</button><button id="garageBtn">Garage</button><button class="gfx" type="button">⚙ Settings</button></div>
+<div class="opts"><button id="play">▶ Play</button><button id="garageBtn">Garage</button><button id="friendsBtn">👥 Play with Friend</button><button class="gfx" type="button">⚙ Settings</button></div>
 </main>
 <section id="garage" hidden aria-label="Garage"><h2>Garage</h2>
 <div class="bottom"><div id="carStatus" role="status"></div><div id="colors"></div><div id="carList"></div><button class="big" id="garageDone">Select car</button></div></section>
 <button id="leave" type="button" hidden>◀ Back</button>
+<section id="mp" hidden><div><h2>Play with Friend</h2><p id="mpInfo"></p><p id="mpCount"></p>
+<button id="mpCreate">Create room</button><button id="mpShare" hidden>Share link</button><button id="mpCopy" hidden>Copy link</button><button id="mpStart" hidden>Start race now</button><button id="mpClose">Back</button></div></section>
 <button id="full" type="button">⛶ Full screen</button>
 <div id="gfxBox" role="dialog" aria-label="Graphics" hidden><div><b>Graphics</b>
 <button data-g="auto">Auto (recommended)</button><button data-g="low">Low (for phone)</button><button data-g="medium">Medium (balanced)</button><button data-g="high">High (great quality)</button><button data-g="ultra">Ultra (powerful device only)</button>
@@ -111,6 +117,7 @@ body.lobby .hud,body.lobby #info,body.lobby #speed,body.lobby .pad,body.lobby #f
 <div class="pad" style="left:12px"><button data-k="l" aria-label="Steer left"><svg width="92" height="90" viewBox="0 0 92 90" aria-hidden="true"><rect x="3" y="3" width="86" height="84" rx="18" fill="url(#btn)" stroke="url(#metal)" stroke-width="3"/><rect x="9" y="8" width="74" height="34" rx="12" fill="#fff" fill-opacity=".09"/><g transform="translate(46.0 45.0)" fill="#fff"><path transform="scale(-1 1)" d="M-4 -22L18 0L-4 22L-12 14L2 0L-12 -14Z"/></g></svg></button><button data-k="r" aria-label="Steer right"><svg width="92" height="90" viewBox="0 0 92 90" aria-hidden="true"><rect x="3" y="3" width="86" height="84" rx="18" fill="url(#btn)" stroke="url(#metal)" stroke-width="3"/><rect x="9" y="8" width="74" height="34" rx="12" fill="#fff" fill-opacity=".09"/><g transform="translate(46.0 45.0)" fill="#fff"><path transform="scale(1 1)" d="M-4 -22L18 0L-4 22L-12 14L2 0L-12 -14Z"/></g></svg></button></div>
 <div class="pad" style="right:10px"><button data-k="b" aria-label="Nitro boost"><svg width="96" height="96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="#07101f" stroke="#263553" stroke-width="7"/><circle id="ring" cx="48" cy="48" r="44" fill="none" stroke="#2fd4ff" stroke-width="7" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 48 48)"/><path d="M54 18L30 52H46L42 78L68 40H51Z" fill="#fff"/></svg></button><button data-k="d" aria-label="Brake"><svg width="78" height="88" viewBox="0 0 78 88" aria-hidden="true"><rect x="3" y="3" width="72" height="82" rx="18" fill="url(#brk)" stroke="#ff6b73" stroke-width="3"/><rect x="9" y="8" width="60" height="33" rx="12" fill="#fff" fill-opacity=".09"/><g transform="translate(39.0 44.0)" fill="#fff"><rect x="-22" y="-18" width="44" height="8" rx="3"/><rect x="-22" y="-4" width="44" height="8" rx="3"/><rect x="-22" y="10" width="44" height="8" rx="3"/></g></svg></button><button data-k="u" aria-label="Accelerate"><svg width="94" height="122" viewBox="0 0 94 122" aria-hidden="true"><rect x="3" y="3" width="88" height="116" rx="18" fill="url(#gas)" stroke="#6dffc0" stroke-width="3"/><rect x="9" y="8" width="76" height="46" rx="12" fill="#fff" fill-opacity=".09"/><g transform="translate(47.0 61.0)" fill="#fff"><rect x="-22" y="-34" width="44" height="7" rx="3"/><rect x="-22" y="-19" width="44" height="7" rx="3"/><rect x="-22" y="-4" width="44" height="7" rx="3"/><rect x="-22" y="11" width="44" height="7" rx="3"/><rect x="-22" y="26" width="44" height="7" rx="3"/></g></svg></button></div>
 <div id="menu"><h1>Sunset Circuit</h1><p>3 laps, 3 rivals. Arrows or WASD to drive, Space to drift, Shift or N to boost, R to restart. Hit a rival to crash it and charge your boost.</p><p id="net">Solo race</p><div id="maps"></div><p id="assetStatus"></p><button id="go">Start race</button><button class="gfx" type="button">⚙ Graphics</button><button id="back">Back to home</button></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/RGBELoader.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 if(!window.THREE){document.getElementById('menu').textContent='The 3D library did not load. Check your connection and reload.';throw 0}
@@ -407,6 +414,20 @@ for(let i=0;i<360;i++){const q=new T.Sprite(new T.SpriteMaterial(add(0xffffff,1)
 function emit(pos,vel,life,size,smoke,blue){const o=parts[pn=(pn+1)%360];o.blue=blue;o.q.position.copy(pos);o.v.copy(vel);o.life=o.max=life;o.s=size;o.smoke=smoke;o.q.material.blending=smoke?T.NormalBlending:T.AdditiveBlending;o.q.visible=true}
 const jit=a=>(Math.random()-.5)*a;
 function burst(c){for(let i=0;i<50;i++)emit(c.g.position.clone().add(V(jit(2),.6,jit(2))),V(jit(9),Math.random()*6,jit(9)),.35+Math.random()*.6,.7+Math.random(),false)}
+function hunt(a,n,dt){const j=((Math.floor(a.s)%N)+N)%N,cruise=a.lane+Math.sin(a.s*.018+n*2)*3;
+if(a.lat===undefined||state==1){a.lat=cruise;a.rest=5+Math.random()*4;a.prey=null;a.mad=0}
+a.rest-=dt;a.mad-=dt;
+const others=[[P,me],...ai.map(b=>[b,b])].filter(([t,c])=>t!==a&&!t.off);
+const gap=c=>{const dx=c.g.position.x-a.g.position.x,dz=c.g.position.z-a.g.position.z;return{along:dx*tan[j].x+dz*tan[j].z,d:Math.hypot(dx,dz)}};
+if(state==2&&a.crash<=0&&a.rest<=0&&!a.prey){const near=others.filter(([t,c])=>{const g=gap(c);return t.crash<=0&&t.safe<=0&&g.along>-4&&g.d<28});
+if(near.length){a.prey=near[Math.floor(Math.random()*near.length)];a.mad=3.5}}
+let want=cruise,push=0;
+if(a.prey){const [t,c]=a.prey,g=gap(c),i=((Math.floor(a.s+6)%N)+N)%N;
+want=T.MathUtils.clamp((c.g.position.x-pts[i].x)*nor[i].x+(c.g.position.z-pts[i].z)*nor[i].z,-6,6);
+push=g.along>1?12:g.along<-2?-8:3;
+const done=g.d<3.2&&time>=4;if(done)hit(a,t);
+if(done||a.mad<=0||a.crash>0){a.prey=null;a.rest=6+Math.random()*6}}
+a.lat+=T.MathUtils.clamp(want-a.lat,-7*dt,7*dt);return push}
 function fire(dt){[[me,P],...ai.map(a=>[a,a])].forEach(([c,st])=>{if(st.off)return;const h=c.g.rotation.y,back=V(-Math.sin(h),0,-Math.cos(h));
 if(st.boosting){c.g.updateMatrixWorld();for(const x of [-.42,.42])for(let i=0;i<3;i++)emit(c.g.localToWorld(V(x,.45,-2.4-i*.15)),back.clone().multiplyScalar(5+Math.random()*7).add(V(jit(1),jit(1),jit(1))).addScaledVector(V(Math.sin(h),0,Math.cos(h)),st.v*.85),.1+Math.random()*.1,.55,false,true)}
 if(st.crash>0&&Math.random()<dt*40){const at=c.g.position.clone().add(V(jit(1.5),.8,jit(1.5)));emit(at,V(jit(1),2+Math.random()*2,jit(1)),1.2,1.6,true);emit(at,V(jit(1),1.5,jit(1)),.3,.9,false)}});
@@ -441,36 +462,74 @@ if(t>=0){const u=Math.min(t/1.2,1);roll=(1-Math.pow(1-u,2))*Math.PI*2;y=Math.sin
 c.g.rotation.order='YXZ';const tilt=st.jy>0?-T.MathUtils.clamp((st.vy||0)*.06,-.22,.4):0;st.tilt=(st.tilt||0)+(tilt-(st.tilt||0))*.18;c.g.rotation.x=st.tilt;c.g.rotation.z=roll;c.g.position.y=y;for(const o of c.g.children)if(o.isMesh)o.visible=t<0}
 /* multiplayer: each player sends their own car */
 let room=null,slot=0,startId=0,sent=0;const seen={};
-if(window.claude&&window.claude.use)window.claude.use('room').then(r=>room=r).catch(()=>{});
 const num=x=>Number.isFinite(x)?x:0;
-function net(dt){if(!room)return;const all=room.peers().filter(p=>p.kind!='agent').sort((a,b)=>a.peer<b.peer?-1:1);
-slot=Math.max(0,all.findIndex(p=>p.sameTab))%4;const others=all.filter(p=>!p.sameTab&&p.presence.c).slice(0,3);
-$('net').textContent=others.length?'Friends here: '+others.length+'. Anyone can press Start.':'No friends connected yet, racing bots';
-ai.forEach((a,i)=>{const p=others[i],was=a.remote;a.remote=p?p.peer:null;a.off=!p&&others.length>0;a.g.visible=!a.off;
-if(!p){if(was){const col=me.col;paintAll(col)}return}
-const d=p.presence.c,to=V(num(d.x),0,num(d.z));if(was!=p.peer)a.g.position.copy(to);
+function net(dt){if(!room)return;const all=room.peers(),mine=all.findIndex(p=>p.sameTab);
+slot=Math.max(0,mine)%4;const others=all.filter(p=>!p.sameTab&&p.presence.c).slice(0,3),guest=!room.host;
+const host=others.find(p=>p.peer=='host'),bots=host&&host.presence.bots||[];
+ai.forEach((a,i)=>{const p=others[i],was=a.remote,d=p?p.presence.c:guest?bots[i-others.length]:null;
+a.remote=d?(p?p.peer:'bot'):null;a.off=false;a.g.visible=true;friendCar(a,p?p.presence.car:null);
+if(!d){if(was){a.v=a.v||0;a.s=((a.s%N)+N)%N+Math.floor(P.prog/N)*N}return}
+const to=V(num(d.x),0,num(d.z));if(was!=a.remote)a.g.position.copy(to);
 const bang=a.crash<=0&&num(d.cr)>1.5;to.y=a.g.position.y;a.g.position.lerp(to,1-Math.exp(-14*dt));a.g.rotation.y=num(d.h);
 a.v=num(d.v);a.s=num(d.s);a.crash=num(d.cr);a.safe-=dt;a.boosting=!!d.b;a.flame.visible=a.boosting;a.done=!!d.d;if(bang)burst(a);
-const col=Math.min(4,Math.max(0,num(d.col)|0));if(a.col!==col)a.setColor(col);
+if(p){const col=Math.min(4,Math.max(0,num(d.col)|0));if(a.col!==col)a.setColor(col)}
 const dx=me.g.position.x-to.x,dz=me.g.position.z-to.z,r=Math.hypot(dx,dz);if(state==2&&r<2.6&&r>0){me.g.position.x+=dx/r*(2.6-r)*.5;me.g.position.z+=dz/r*(2.6-r)*.5}});
 for(const p of others){const id=num(p.presence.go);if(p.peer in seen&&id&&id!=seen[p.peer]&&id!=startId){startId=id;start(true)}seen[p.peer]=id}
 const now=performance.now();if(now-sent>60){sent=now;const q=me.g.position;
-room.presence({go:startId,c:{x:q.x,z:q.z,h:me.g.rotation.y,v:P.v,s:P.prog,cr:Math.max(0,P.crash),b:!!P.boosting,col:me.col,d:state==3}}).catch(()=>{})}}
+const botList=room.host?ai.slice(others.length).map(a=>({x:a.g.position.x,z:a.g.position.z,h:a.g.rotation.y,v:a.v,s:a.s,cr:Math.max(0,a.crash),b:!!a.boosting,d:!!a.done})):[];
+room.presence({go:startId,car:selected,bots:botList,c:{x:q.x,z:q.z,h:me.g.rotation.y,v:P.v,s:P.prog,cr:Math.max(0,P.crash),b:!!P.boosting,col:me.col,d:state==3}})}}
+
+/* friend ki chuni hui car dikhao */
+function friendCar(a,id){const info=CARS.find(c=>c.id==id&&c.file),want=info?info.id:null;if((a.carId||null)===want)return;a.carId=want;
+if(a.model){a.g.remove(a.model);free(a.model);a.model=null}a.body.visible=true;a.rims&&a.rims.forEach(r=>r.visible=true);if(!info)return;
+new T.GLTFLoader().load('./'+info.file,g=>{if(a.carId!==want){free(g.scene);return}const c=fit(g,info);a.model=c.wrap;c.wrap.position.y=.03+c.fly;a.g.add(c.wrap);a.body.visible=false;a.rims&&a.rims.forEach(r=>r.visible=false)},undefined,()=>{})}
+/* room: PeerJS, room banane wala host hai */
+const PRE='sunsetcircuit-owais-';let peer=null,autoAt=0,had=0,link='';
+const say=t=>$('mpInfo').textContent=t;
+function openMp(){$('home').style.display='none';$('menu').style.display='none';$('mp').hidden=false}
+function dropRoom(msg){room=null;slot=0;autoAt=had=0;if(peer){peer.destroy();peer=null}ai.forEach(a=>{a.remote=null;friendCar(a,null)});$('mpCreate').hidden=false;['mpShare','mpCopy','mpStart'].forEach(i=>$(i).hidden=true);$('mpCount').textContent='';say(msg||'Room banao aur dost ko link bhejo. Max 4 players, khali jagah par bots.')}
+function makeRoom(){if(!window.Peer){say('Internet check karo aur page refresh karo.');return}dropRoom('Room ban raha hai…');$('mpCreate').hidden=true;
+const code=Math.random().toString(36).slice(2,7).toUpperCase(),links=new Map();let mineData={},last=0;
+peer=new Peer(PRE+code);
+peer.on('error',()=>dropRoom('Room nahi bana, dobara try karo.'));
+peer.on('disconnected',()=>{if(peer&&!peer.destroyed)peer.reconnect()});
+peer.on('open',()=>{link=location.origin+location.pathname+'?map='+mapId+'&room='+code;say('Room '+code+' ready. Is tab ko khula rakho. '+link);['mpShare','mpCopy','mpStart'].forEach(i=>$(i).hidden=false);
+room={host:true,peers:()=>[{peer:'host',sameTab:true,presence:mineData},...[...links.values()].map(l=>({peer:l.id,presence:l.data}))],
+presence:d=>{mineData=d;const list=[{id:'host',d},...[...links.values()].map(l=>({id:l.id,d:l.data}))];links.forEach(l=>l.c.open&&l.c.send({list}))}}});
+peer.on('connection',c=>{if(links.size>=3){c.on('open',()=>{c.send({full:true});setTimeout(()=>c.close(),500)});return}
+const l={c,id:c.peer,data:{}};links.set(c.peer,l);c.on('data',d=>l.data=d);c.on('close',()=>links.delete(c.peer))})}
+function joinRoom(code){openMp();dropRoom('Room '+code+' se jud rahe hain…');$('mpCreate').hidden=true;if(!window.Peer){say('Internet check karo aur page refresh karo.');return}
+peer=new Peer();peer.on('error',()=>dropRoom('Room nahi mila. Host se naya link mango.'));
+peer.on('open',id=>{const c=peer.connect(PRE+code,{serialization:'json'});let list=[];
+c.on('open',()=>{say('Jud gaye! Garage se car chun sakte ho. Host race start karega.');room={host:false,peers:()=>list.map(x=>({peer:x.id,sameTab:x.id==id,presence:x.d})),presence:d=>c.open&&c.send(d)}});
+c.on('data',m=>{if(m.full){dropRoom('Room full hai.');return}list=m.list});
+c.on('close',()=>{if(room)dropRoom('Host chala gaya, room band.')})})}
+$('friendsBtn').onclick=()=>{openMp();if(!room)dropRoom()};
+$('mpCreate').onclick=makeRoom;
+$('mpClose').onclick=()=>{$('mp').hidden=true;$('home').style.display='flex'};
+$('mpCopy').onclick=()=>navigator.clipboard.writeText(link).then(()=>$('mpCopy').textContent='Copied ✓').catch(()=>prompt('Link copy karo',link));
+$('mpShare').onclick=()=>navigator.share?navigator.share({title:'Sunset Circuit',text:'Aao race lagate hain!',url:link}).catch(()=>{}):$('mpCopy').click();
+$('mpStart').onclick=()=>start();
+setInterval(()=>{if(!room)return;const n=room.peers().filter(p=>p.sameTab||p.presence.c).length;$('mpCount').textContent='Players: '+n+'/4';
+if(!room.host||(state!=0&&state!=3)){autoAt=0;had=n;return}
+if(n>had&&n>1){const t=Date.now()+(n==4?3000:10000);autoAt=autoAt?Math.min(autoAt,t):t}had=n;if(n<2)autoAt=0;
+if(autoAt){const left=Math.ceil((autoAt-Date.now())/1000);$('mpCount').textContent+=' · race '+Math.max(0,left)+'s mein';if(left<=0&&!loading){autoAt=0;start()}}},250);
+if(Q.get('room'))setTimeout(()=>joinRoom(Q.get('room').toUpperCase()),0);
 
 /* race */
 let state=0,P,time,count,steer=0;const LAPS=3;
 function place(car,k,lat,h){car.g.position.copy(pts[k]).addScaledVector(nor[k],lat);car.g.rotation.y=h??Math.atan2(tan[k].x,tan[k].z)}
 function reset(){const k=N-6;P={k,boost:0,crash:0,safe:0,prog:-6,v:0,h:Math.atan2(tan[k].x,tan[k].z),slide:0};place(me,k,[-4,4,-4,4][slot]);
 ai.forEach((a,i)=>{a.s=[-5,-13,-13][i]+0;a.v=0;a.done=0;a.boost=0;a.crash=0;a.safe=0;a.flame.visible=false;place(a,(N+a.s)%N,a.lane)});time=0;steer=0;$('big').textContent=''}
-function start(remote){if(loading&&remote!==true)return;$('home').style.display='none';$('garage').hidden=true;document.body.classList.remove('lobby');audio();if(remote!==true)startId=Math.floor(Math.random()*1e9)+1;reset();state=1;count=3.5;$('menu').style.display='none';document.activeElement.blur()}
+function start(remote){if(loading&&remote!==true)return;$('home').style.display='none';$('mp').hidden=true;$('garage').hidden=true;document.body.classList.remove('lobby');audio();if(remote!==true)startId=Math.floor(Math.random()*1e9)+1;reset();state=1;count=3.5;$('menu').style.display='none';document.activeElement.blur()}
 $('go').onclick=()=>start();
-$('leave').onclick=()=>{reset();state=0;$('big').innerHTML='';$('big').style.pointerEvents='none';$('leave').hidden=true;document.body.classList.add('lobby');$('menu').style.display='none';$('home').style.display='flex'};
+$('leave').onclick=()=>{reset();state=0;$('big').innerHTML='';$('big').style.pointerEvents='none';$('leave').hidden=true;document.body.classList.add('lobby');$('menu').style.display='none';if(room)openMp();else $('home').style.display='flex'};
 /* home page: map badalne par seedha race menu dikhe */
 if(Q.has('map'))$('home').style.display='none';
 if(!Q.has('map'))$('menu').style.display='none';
 $('play').onclick=()=>{$('home').style.display='none';$('menu').style.display='flex'};
 $('garageBtn').onclick=()=>{$('home').style.display='none';$('garage').hidden=false};
-$('garageDone').onclick=()=>{$('garage').hidden=true;$('home').style.display='flex'};
+$('garageDone').onclick=()=>{$('garage').hidden=true;if(room)openMp();else $('home').style.display='flex'};
 /* full screen */
 const root=document.documentElement,goFull=root.requestFullscreen||root.webkitRequestFullscreen,fsNow=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const touch=matchMedia('(pointer:coarse)').matches;$('full').hidden=!touch||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
@@ -505,10 +564,10 @@ springs(me,Math.max(-.035,Math.min(.06,-acc*.0014)),steer*Math.min(Math.abs(P.v)
 me.front.forEach(f=>f.rotation.y=steer*.35);me.wheels.forEach(w=>w.rotation.x+=P.v*dt/.44);
 ai.forEach((a,n)=>{if(a.off||a.remote)return;a.crash-=dt;a.safe-=dt;a.boosting=a.boost>0&&a.crash<=0&&tan[((Math.floor(a.s)%N)+N)%N].angleTo(tan[(((Math.floor(a.s)+30)%N)+N)%N])<.35;const k=((Math.floor(a.s)%N)+N)%N,bend=tan[k].angleTo(tan[(k+30)%N]);
 const boosting=a.boost>0&&bend<.35&&a.crash<=0;if(boosting)a.boost=Math.max(0,a.boost-.35*dt);a.flame.visible=boosting;
-const goal=a.crash>0?0:a.top*Math.max(.62,1-bend*.45)*(boosting?1.35:1);a.tl.emissiveIntensity=goal<a.v-.5?5:1;springs(a,goal<a.v-.5?.035:-.008,bend*.1,0,dt);a.v+=Math.max(-30*dt,Math.min((boosting?35:15)*dt,goal-a.v));
+const push=hunt(a,n,dt),goal=a.crash>0?0:push+a.top*Math.max(.62,1-bend*.45)*(boosting?1.35:1);a.tl.emissiveIntensity=goal<a.v-.5?5:1;springs(a,goal<a.v-.5?.035:-.008,bend*.1,0,dt);a.v+=Math.max(-30*dt,Math.min((boosting?35:15)*dt,goal-a.v));
 const seg=pts[k].distanceTo(pts[(k+1)%N]);a.s+=a.v*dt/seg;
 const f=a.s-Math.floor(a.s),j=((Math.floor(a.s)%N)+N)%N;
-a.g.position.copy(pts[j]).lerp(pts[(j+1)%N],f).addScaledVector(nor[j],a.lane+Math.sin(a.s*.018+n*2)*3);a.g.rotation.y=Math.atan2(tan[j].x,tan[j].z)+spin(a);
+a.g.position.copy(pts[j]).lerp(pts[(j+1)%N],f).addScaledVector(nor[j],a.lat);a.g.rotation.y=Math.atan2(tan[j].x,tan[j].z)+spin(a);
 a.wheels.forEach(w=>w.rotation.x+=a.v*dt/.44);if(a.s>=LAPS*N&&!a.done)a.done=time;
 const dx=pos.x-a.g.position.x,dz=pos.z-a.g.position.z,d=Math.hypot(dx,dz);
 if(d<2.6&&d>0){pos.x+=dx/d*(2.6-d);pos.z+=dz/d*(2.6-d);P.v*=1-.8*dt}});
